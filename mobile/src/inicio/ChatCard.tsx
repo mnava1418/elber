@@ -30,7 +30,7 @@ export default function ChatCard({ state }: { state: CardState<ChatCardData> }) 
             key={c.id}
             accessibilityRole="link"
             accessibilityLabel={`${c.title}, ${whenUpdated(c.updatedAt)}`}
-            onPress={() => router.push({ pathname: '/chat/[conversationId]', params: { conversationId: c.id } })}
+            onPress={() => router.push({ pathname: '/chat', params: { id: c.id } })}
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
           >
             <View style={styles.rowText}>

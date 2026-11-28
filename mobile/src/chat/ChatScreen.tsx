@@ -1,8 +1,8 @@
-import { router } from 'expo-router'
-import { useEffect, useMemo, useState } from 'react'
+import { router, Stack, useLocalSearchParams } from 'expo-router'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { FlatList, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Button, Text } from '../components'
+import { Button, Text, TextField } from '../components'
 import { WifiOffIcon } from '../components/icons'
 import { useAuth } from '../context/AuthContext'
 import { ApiError } from '../lib/api'
@@ -11,50 +11,115 @@ import { brand, chatColors, colors, gradients } from '../theme'
 import ChatDialog from './ChatDialog'
 import ChatHeader from './ChatHeader'
 import { Composer } from './Composer'
-import { getConversation, toTurns } from './history'
+import { ConversationsDrawer, useEdgeSwipe } from './ConversationsDrawer'
+import { getConversation, MAX_TITLE_LENGTH, toTurns, type ConversationSummary } from './history'
 import { ElberMessage, UserMessage } from './Messages'
 import type { ChatSection } from './section'
 import type { Turn } from './types'
 import { useChat } from './useChat'
+import { useConversations } from './useConversations'
 import { useForegroundReconnect } from './useForegroundReconnect'
 
 type LoadState = 'idle' | 'loading' | 'not_found' | 'error'
 
-type ChatScreenProps = {
-  section: ChatSection
-  // A saved conversation to open; without it, a new one starts with the first message.
-  conversationId?: string
-}
-
-// The screen of a chat section (web/src/pages/Chat.tsx). Unlike the web, the
-// route doesn't change when the first message creates the conversation: the
-// screen keeps it, and a new route would mount a new screen (and socket).
-export default function ChatScreen({ section, conversationId }: ChatScreenProps) {
+// The screen of a chat section (web/src/pages/Chat.tsx). Like the web's URL,
+// the route's `id` decides which conversation is on screen (none: a new one).
+// It is a search param of this one screen, not a route of its own, so
+// switching conversations only changes the param: same screen, same socket.
+export default function ChatScreen({ section }: { section: ChatSection }) {
   const { user } = useAuth()
   const name = (user?.displayName || user?.email?.split('@')[0] || 'tú').split(' ')[0]
-  const { turns, connection, retryIn, responding, send, stop, retry, reconnectNow, show } = useChat(section.transport)
+  const { id: routeId } = useLocalSearchParams<{ id?: string }>()
+  const history = useConversations(section.api)
+  const { touch } = history
+  const onConversation = useCallback(
+    (id: string, title: string) => {
+      touch(id, title)
+      // Same screen, now with its id: nothing to load (see the effect below).
+      router.setParams({ id })
+    },
+    [touch],
+  )
+  const { turns, conversation, connection, retryIn, responding, send, stop, retry, reconnectNow, reset, show, currentConversation } = useChat(
+    section.transport,
+    { onConversation },
+  )
   useForegroundReconnect(connection, reconnectNow)
 
-  const [loadState, setLoadState] = useState<LoadState>(conversationId ? 'loading' : 'idle')
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const openDrawer = useCallback(() => setDrawerOpen(true), [])
+  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
+  const edgeSwipe = useEdgeSwipe(openDrawer)
+  // Why the conversation in the route didn't load, for that id and attempt.
+  const [loadFailure, setLoadFailure] = useState<{ id: string; state: 'not_found' | 'error' } | null>(null)
   const [loadAttempt, setLoadAttempt] = useState(0)
+  const failed = loadFailure && loadFailure.id === routeId ? loadFailure.state : null
+  const loadState: LoadState = routeId && routeId !== conversation ? (failed ?? 'loading') : 'idle'
+  // What the delete dialog asks about: one conversation, or all of them.
+  const [pendingDelete, setPendingDelete] = useState<ConversationSummary | 'all' | null>(null)
+  const [deleteStatus, setDeleteStatus] = useState<'idle' | 'deleting' | 'error'>('idle')
+  const [renaming, setRenaming] = useState<ConversationSummary | null>(null)
 
-  // Opens the saved conversation; new messages continue it.
+  // Follows the route. When it already shows that conversation (e.g. the one
+  // the first message just created) there is nothing to load.
   useEffect(() => {
-    if (!conversationId) return
+    if ((routeId ?? null) === currentConversation()) return
+    reset()
+    if (!routeId) return
     let cancelled = false
-    getConversation(section.api, conversationId)
+    getConversation(section.api, routeId)
       .then((saved) => {
-        if (cancelled) return
-        show(saved.id, toTurns(saved.messages))
-        setLoadState('idle')
+        if (!cancelled) show(saved.id, toTurns(saved.messages))
       })
       .catch((error: unknown) => {
-        if (!cancelled) setLoadState(error instanceof ApiError && error.status === 404 ? 'not_found' : 'error')
+        if (!cancelled) setLoadFailure({ id: routeId, state: error instanceof ApiError && error.status === 404 ? 'not_found' : 'error' })
       })
     return () => {
       cancelled = true
     }
-  }, [conversationId, section.api, show, loadAttempt])
+  }, [routeId, loadAttempt, reset, show, currentConversation, section.api])
+
+  function handleSend(text: string) {
+    const result = send(text)
+    const id = currentConversation()
+    if (result === 'sent' && id) touch(id)
+    return result
+  }
+
+  function handleNew() {
+    // Already without an id while the first message creates one: the
+    // route doesn't change, so reset here.
+    reset()
+    router.setParams({ id: undefined })
+    setDrawerOpen(false)
+  }
+
+  function handleSelect(id: string) {
+    router.setParams({ id })
+    setDrawerOpen(false)
+  }
+
+  async function handleConfirmDelete() {
+    if (!pendingDelete) return
+    setDeleteStatus('deleting')
+    try {
+      if (pendingDelete === 'all') {
+        await history.removeAll()
+        if (routeId) handleNew()
+      } else {
+        await history.remove(pendingDelete.id)
+        if (pendingDelete.id === routeId) handleNew()
+      }
+      closeDeleteDialog()
+    } catch {
+      setDeleteStatus('error')
+    }
+  }
+
+  function closeDeleteDialog() {
+    setPendingDelete(null)
+    setDeleteStatus('idle')
+  }
 
   // The list is inverted (newest at the bottom, anchored there while Elber
   // writes), so it gets the turns newest first.
@@ -71,10 +136,13 @@ export default function ChatScreen({ section, conversationId }: ChatScreenProps)
     )
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} {...edgeSwipe}>
+      {/* The swipe from the left edge opens the conversations instead of going
+          back (iOS); the back button and Android's back still go to Inicio. */}
+      <Stack.Screen options={{ gestureEnabled: false }} />
       <SafeAreaView style={styles.flex} edges={['top']}>
         <KeyboardAvoidingView style={styles.flex} behavior="padding">
-          <ChatHeader connection={connection} />
+          <ChatHeader connection={connection} onOpenHistory={openDrawer} onNew={handleNew} />
 
           {connection === 'reconnecting' && (
             <View style={styles.banner} accessibilityLiveRegion="polite">
@@ -95,9 +163,9 @@ export default function ChatScreen({ section, conversationId }: ChatScreenProps)
           {loadState !== 'idle' ? (
             <LoadMessage
               state={loadState}
-              onNew={() => router.replace(section.path)}
+              onNew={handleNew}
               onRetry={() => {
-                setLoadState('loading')
+                setLoadFailure(null)
                 setLoadAttempt((n) => n + 1)
               }}
             />
@@ -132,7 +200,7 @@ export default function ChatScreen({ section, conversationId }: ChatScreenProps)
                         key={s}
                         accessibilityRole="button"
                         disabled={connection !== 'open'}
-                        onPress={() => send(s)}
+                        onPress={() => handleSend(s)}
                         style={({ pressed }) => [styles.suggestion, pressed && styles.suggestionPressed, connection !== 'open' && styles.dim]}
                       >
                         <Text size={14.5} color={brand.mint}>
@@ -156,9 +224,45 @@ export default function ChatScreen({ section, conversationId }: ChatScreenProps)
             />
           )}
 
-          <Composer connection={connection} responding={responding} onSend={send} onStop={stop} locked={loadState !== 'idle'} />
+          <Composer connection={connection} responding={responding} onSend={handleSend} onStop={stop} locked={loadState !== 'idle'} />
         </KeyboardAvoidingView>
       </SafeAreaView>
+
+      <ConversationsDrawer
+        open={drawerOpen}
+        onClose={closeDrawer}
+        conversations={history.conversations}
+        status={history.status}
+        hasMore={history.hasMore}
+        activeId={routeId}
+        onNew={handleNew}
+        onSelect={handleSelect}
+        onRename={setRenaming}
+        onDelete={setPendingDelete}
+        onDeleteAll={() => setPendingDelete('all')}
+        onLoadMore={history.loadMore}
+        onRetry={history.reload}
+      />
+
+      {pendingDelete && (
+        <ChatDialog
+          title={pendingDelete === 'all' ? '¿Borrar todas las conversaciones?' : '¿Borrar esta conversación?'}
+          text={
+            pendingDelete === 'all'
+              ? 'Se borrarán todas tus conversaciones con sus mensajes. No se puede deshacer.'
+              : `«${pendingDelete.title}» se borrará con todos sus mensajes. No se puede deshacer.`
+          }
+          error={deleteStatus === 'error' ? 'No se pudo borrar, inténtalo de nuevo.' : undefined}
+          cancel={{ title: 'Cancelar', onPress: closeDeleteDialog }}
+          action={{
+            title: pendingDelete === 'all' ? 'Borrar todas' : 'Borrar',
+            loading: deleteStatus === 'deleting',
+            onPress: () => void handleConfirmDelete(),
+          }}
+        />
+      )}
+
+      {renaming && <RenameDialog conversation={renaming} onSave={history.rename} onDone={() => setRenaming(null)} />}
 
       {connection === 'forbidden' && (
         <ChatDialog
@@ -176,6 +280,60 @@ export default function ChatScreen({ section, conversationId }: ChatScreenProps)
         />
       )}
     </View>
+  )
+}
+
+interface RenameDialogProps {
+  conversation: ConversationSummary
+  /** Rejects if it could not be renamed. */
+  onSave: (id: string, title: string) => Promise<void>
+  /** Saved, unchanged or cancelled. */
+  onDone: () => void
+}
+
+// The web renames in the sidebar's row; on a phone a dialog leaves room for
+// the keyboard. Saving an empty or unchanged title just closes it.
+function RenameDialog({ conversation, onSave, onDone }: RenameDialogProps) {
+  const [draft, setDraft] = useState(conversation.title)
+  const [status, setStatus] = useState<'editing' | 'saving' | 'error'>('editing')
+
+  async function save() {
+    if (status === 'saving') return
+    const clean = draft.replace(/\s+/g, ' ').trim()
+    if (clean === '' || clean === conversation.title) return onDone()
+    setStatus('saving')
+    try {
+      await onSave(conversation.id, clean)
+      onDone()
+    } catch {
+      // Stays open so the title isn't lost.
+      setStatus('error')
+    }
+  }
+
+  return (
+    <ChatDialog
+      mascot={false}
+      title="Renombrar conversación"
+      error={status === 'error' ? 'No se pudo renombrar, inténtalo de nuevo.' : undefined}
+      cancel={{ title: 'Cancelar', onPress: onDone }}
+      action={{ title: 'Guardar', loading: status === 'saving', onPress: () => void save() }}
+    >
+      <TextField
+        label="Nuevo título"
+        value={draft}
+        maxLength={MAX_TITLE_LENGTH}
+        autoFocus
+        selectTextOnFocus
+        returnKeyType="done"
+        editable={status !== 'saving'}
+        onChangeText={(t) => {
+          setDraft(t)
+          if (status === 'error') setStatus('editing')
+        }}
+        onSubmitEditing={() => void save()}
+      />
+    </ChatDialog>
   )
 }
 
