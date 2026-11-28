@@ -106,6 +106,14 @@ export const chatColors = {
   spinnerTrack: 'rgba(55, 214, 208, 0.25)',
   pressedBg: 'rgba(213, 255, 248, 0.05)',
   sourceNumberBg: 'rgba(55, 214, 208, 0.14)',
+  // Weather card (web/src/styles/WeatherCard.css). Solid, not translucent: the
+  // partly cloudy icon fills its cloud with it.
+  weatherBg: '#0c3240',
+  weatherRain: '#7cc4ff',
+  weatherStatBg: 'rgba(55, 214, 208, 0.06)',
+  weatherAlertBg: 'rgba(255, 184, 119, 0.1)',
+  weatherAlertLine: 'rgba(255, 184, 119, 0.3)',
+  weatherRangeTrack: 'rgba(213, 255, 248, 0.08)',
 }
 
 // CSS gradients, which React Native draws natively through `backgroundImage`.
@@ -115,6 +123,8 @@ export const gradients = {
   // Background of the app's screens (.inicio, .chat).
   screen: 'radial-gradient(ellipse at 50% 30%, #0d3e4c 0%, #082733 50%, #051820 100%)',
   // The soft cyan halo behind the login card (.login-glow).
+  // The weather card's temperature bars (.wx-range).
+  range: `linear-gradient(90deg, ${brand.cyan}, ${brand.orange})`,
   glow: 'radial-gradient(circle, rgba(55, 214, 208, 0.22) 0%, rgba(55, 214, 208, 0.06) 40%, rgba(55, 214, 208, 0) 66%)',
 }
 

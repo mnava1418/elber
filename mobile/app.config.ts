@@ -30,6 +30,20 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-status-bar',
     'expo-font',
+    // Only while the app is in use, for the weather: no "always", no motion
+    // sensor, no temporary full accuracy (false drops their Info.plist keys and
+    // their English default texts). Android also gets the precise permission
+    // by default; the app rounds the position to ~1 km anyway.
+    [
+      'expo-location',
+      {
+        locationWhenInUsePermission: 'Elber usa tu ubicación para decirte el clima de donde estás.',
+        locationAlwaysAndWhenInUsePermission: false,
+        locationAlwaysPermission: false,
+        motionUsagePermission: false,
+        locationFullAccuracyPermission: false,
+      },
+    ],
     // Placeholder image until the real splash and icon (phase 15). The color is
     // colors.bg, the dark end of the screens' gradient, so there's no flash.
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: '#051820' }],

@@ -24,6 +24,7 @@ import { LABEL, stepsSummary } from './steps'
 import ThinkingDots from './ThinkingDots'
 import { hostOf } from './tools'
 import type { ElberStatus, ElberTurn, Source, ToolKind, ToolStep, UserTurn } from './types'
+import { Widgets } from './widgets/Widgets'
 
 // The chat's two kinds of message (web/src/chat/ElberMessage.tsx). A long
 // press on a message copies its text, since a native Text can't be selected
@@ -194,7 +195,7 @@ interface ElberMessageProps {
 export function ElberMessage({ turn, canRetry, onRetry }: ElberMessageProps) {
   const [showSteps, setShowSteps] = useState(false)
   const { copied, copy } = useCopy()
-  const { status, steps, text, sources } = turn
+  const { status, steps, text, sources, widgets } = turn
   const live = status === 'thinking' || status === 'streaming'
   const toolRunning = steps.some((s) => s.status === 'running')
 
@@ -240,6 +241,8 @@ export function ElberMessage({ turn, canRetry, onRetry }: ElberMessageProps) {
           <Text size={14}>Pensando…</Text>
         </View>
       )}
+
+      {widgets.length > 0 && <Widgets widgets={widgets} />}
 
       {text ? (
         <Pressable onLongPress={() => copy(text)} accessibilityHint="Mantén presionado para copiar la respuesta">
