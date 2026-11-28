@@ -3,6 +3,7 @@ jest.mock('../../src/lib/firebase', () => ({ auth: null }))
 import { composerHint } from '../../src/chat/composer-hint'
 import { toTurns } from '../../src/chat/history'
 import { hostOf, toolDetail, toolKind } from '../../src/chat/tools'
+import { groupByDate } from '../../src/chat/useConversations'
 import { shouldReconnectOnReturn } from '../../src/chat/useForegroundReconnect'
 
 describe('hostOf', () => {
@@ -63,5 +64,21 @@ describe('shouldReconnectOnReturn', () => {
     expect(shouldReconnectOnReturn('reconnecting')).toBe(true)
     expect(shouldReconnectOnReturn('open')).toBe(false)
     expect(shouldReconnectOnReturn('rejected')).toBe(false)
+  })
+})
+
+describe('groupByDate', () => {
+  it('groups by local day, newest first as given', () => {
+    const now = new Date(2026, 10, 28, 12)
+    const at = (days: number) => new Date(2026, 10, 28 - days, 9).toISOString()
+    const c = (id: string, days: number) => ({ id, title: id, createdAt: at(days), updatedAt: at(days) })
+    const groups = groupByDate([c('a', 0), c('b', 1), c('c', 3), c('d', 20), c('e', 90)], now)
+    expect(groups.map((g) => [g.label, g.items.map((i) => i.id)])).toEqual([
+      ['Hoy', ['a']],
+      ['Ayer', ['b']],
+      ['Últimos 7 días', ['c']],
+      ['Últimos 30 días', ['d']],
+      ['Anteriores', ['e']],
+    ])
   })
 })

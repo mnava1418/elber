@@ -1,30 +1,59 @@
-import { Image, Modal, StyleSheet, View } from 'react-native'
+import type { ReactNode } from 'react'
+import { Image, KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native'
 import { Button, Text } from '../components'
 import { chatColors, colors, shadows } from '../theme'
 
 type ChatDialogProps = {
   title: string
-  text: string
-  action: { title: string; onPress: () => void }
+  text?: string
+  action: { title: string; onPress: () => void; loading?: boolean; disabled?: boolean }
+  // With it, the dialog can be dismissed: its button, the backdrop and Android's back.
+  cancel?: { title: string; onPress: () => void }
+  // Shown under the text, e.g. why a deletion failed.
+  error?: string
+  // Fields between the text and the buttons (renaming).
+  children?: ReactNode
+  // Elber surprised over the card; left out where it would feel alarming (renaming).
+  mascot?: boolean
 }
 
-// The chat's blocking dialogs, e.g. an invalid session (.chat-dialog):
-// Elber surprised over a card with one way out.
-export default function ChatDialog({ title, text, action }: ChatDialogProps) {
+// The chat's dialogs (.chat-dialog): an invalid session (one way out), or a
+// question like deleting a conversation (cancel and confirm).
+export default function ChatDialog({ title, text, action, cancel, error, children, mascot = true }: ChatDialogProps) {
+  const dismiss = cancel?.onPress ?? action.onPress
   return (
-    <Modal transparent animationType="fade" statusBarTranslucent onRequestClose={action.onPress}>
-      <View style={styles.backdrop}>
-        <View style={styles.dialog} accessibilityRole="alert" accessibilityViewIsModal>
-          <Image source={require('../../assets/images/elber_surprise.webp')} style={styles.mascot} resizeMode="contain" />
+    <Modal transparent animationType="fade" statusBarTranslucent onRequestClose={dismiss}>
+      <KeyboardAvoidingView style={styles.backdrop} behavior="padding">
+        {cancel && <Pressable style={StyleSheet.absoluteFill} onPress={cancel.onPress} accessibilityLabel={cancel.title} />}
+        <View style={[styles.dialog, !mascot && styles.plain]} accessibilityRole="alert" accessibilityViewIsModal>
+          {mascot && <Image source={require('../../assets/images/elber_surprise.webp')} style={styles.mascot} resizeMode="contain" />}
           <Text font="display" size={22} color={colors.textHeading} style={styles.center} accessibilityRole="header">
             {title}
           </Text>
-          <Text size={15} style={styles.center}>
-            {text}
-          </Text>
-          <Button title={action.title} size="lg" onPress={action.onPress} style={styles.button} />
+          {text ? (
+            <Text size={15} style={styles.center}>
+              {text}
+            </Text>
+          ) : null}
+          {children}
+          {error ? (
+            <Text size={14} color={chatColors.errorIcon} style={styles.center} accessibilityLiveRegion="polite">
+              {error}
+            </Text>
+          ) : null}
+          <View style={styles.actions}>
+            {cancel && <Button title={cancel.title} variant="ghost" size="lg" onPress={cancel.onPress} style={styles.flex} />}
+            <Button
+              title={action.title}
+              size="lg"
+              loading={action.loading}
+              disabled={action.disabled}
+              onPress={action.onPress}
+              style={styles.flex}
+            />
+          </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   )
 }
@@ -44,7 +73,9 @@ const styles = StyleSheet.create({
     backgroundColor: chatColors.dialogBg,
     boxShadow: shadows.dialog,
   },
+  plain: { paddingTop: 28, gap: 14 },
   mascot: { position: 'absolute', top: -54, width: 104, height: 104, alignSelf: 'center' },
   center: { textAlign: 'center' },
-  button: { marginTop: 16 },
+  flex: { flex: 1 },
+  actions: { flexDirection: 'row', gap: 10, marginTop: 16 },
 })

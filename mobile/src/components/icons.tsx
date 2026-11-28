@@ -170,3 +170,34 @@ export const JournalIcon = icon(
   </>,
   2,
 )
+
+// The conversations drawer.
+export const MenuIcon = icon(22, <Path d="M4 7h16M4 12h16M4 17h10" />)
+
+export const NewChatIcon = icon(
+  20,
+  <>
+    <Path d="M12 20h9" />
+    <Path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+  </>,
+)
+
+export const PlusIcon = icon(16, <Path d="M12 5v14M5 12h14" />, 2)
+
+export const CloseIcon = icon(20, <Path d="M6 6l12 12M18 6 6 18" />, 2)
+
+export const EditIcon = icon(
+  15,
+  <>
+    <Path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+    <Path d="m14.5 5.5 3 3" />
+  </>,
+)
+
+export const TrashIcon = icon(
+  15,
+  <>
+    <Path d="M4 7h16M10 11v6M14 11v6" />
+    <Path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+  </>,
+)
