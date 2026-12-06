@@ -6,6 +6,7 @@ import { useReloadOnReturn } from '../../inicio/useReloadOnReturn'
 import { colors } from '../../theme'
 import { ActivePlan } from '../../training/ActivePlan'
 import { DayCard } from '../../training/DayCard'
+import { MeasurementsCard } from '../../training/MeasurementsCard'
 import { Muted } from '../../training/pieces'
 import { PlanHistory } from '../../training/PlanHistory'
 import { ProfileCard } from '../../training/ProfileCard'
@@ -14,10 +15,11 @@ import { StreakCard } from '../../training/StreakCard'
 import { useTraining } from '../../training/useTraining'
 
 // The training screen (web/src/pages/Training.tsx): the day, the streak, the
-// plans, the profile and the history. Read only for now: the actions arrive
-// in phase 11 and the progress charts in phase 12.
+// plans, the measurements, the profile and the history. The progress charts
+// arrive in phase 12.
 export default function Training() {
-  const { loaded, error, refreshing, refresh, reload } = useTraining()
+  const t = useTraining()
+  const { loaded, error, refreshing, refresh, reload, busy } = t
   // Elber may change the plan in the chat: coming back shows the latest.
   // `reload` is stable: a new function each render would re-run the focus effect.
   const markLoaded = useReloadOnReturn(reload)
@@ -34,7 +36,20 @@ export default function Training() {
     const session = page.sessions.find((s) => s.date === selected) ?? null
     return (
       <>
-        <DayCard date={selected} today={today} session={session} nextRoutine={page.summary.nextRoutine} onBackToToday={() => setPicked(null)} />
+        {/* Keyed by the day and its session: after marking or unmarking it
+            starts over with the new suggestion. */}
+        <DayCard
+          key={`${selected}-${session?.routineId ?? session?.date ?? 'none'}-${page.summary.nextRoutine?.id ?? ''}`}
+          date={selected}
+          today={today}
+          session={session}
+          plan={active}
+          nextRoutine={page.summary.nextRoutine}
+          busy={busy}
+          onMark={t.mark}
+          onUnmark={t.unmark}
+          onBackToToday={() => setPicked(null)}
+        />
         <StreakCard
           streak={page.summary.streak}
           sessions={page.sessions}
@@ -43,9 +58,34 @@ export default function Training() {
           selected={selected}
           onSelect={(date) => setPicked(date === today ? null : date)}
         />
-        {page.readyPlan && <ReadyPlanCard plan={page.readyPlan} />}
-        <ActivePlan plan={active} hasReadyPlan={page.readyPlan !== null} today={today} nextRoutineId={page.summary.nextRoutine?.id ?? null} />
-        <ProfileCard profile={page.profile} />
+        {page.readyPlan && (
+          <ReadyPlanCard
+            plan={page.readyPlan}
+            active={active}
+            busy={busy}
+            onStart={t.startReadyPlan}
+            onSave={t.saveReadyPlan}
+            onDiscard={t.discardReadyPlan}
+          />
+        )}
+        <ActivePlan
+          plan={active}
+          hasReadyPlan={page.readyPlan !== null}
+          today={today}
+          nextRoutineId={page.summary.nextRoutine?.id ?? null}
+          busy={busy}
+          onClose={t.close}
+          onSave={t.savePlan}
+        />
+        <MeasurementsCard
+          measurements={page.progress.measurements}
+          due={page.summary.measurementDue}
+          today={today}
+          busy={busy}
+          onAdd={t.addMeasurement}
+          onDelete={t.deleteMeasurement}
+        />
+        <ProfileCard profile={page.profile} busy={busy} onSave={t.saveProfile} />
         <PlanHistory plans={closed} />
       </>
     )

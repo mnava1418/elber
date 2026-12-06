@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native'
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { Card, Text } from '../components'
 import { colors } from '../theme'
 
@@ -34,7 +34,51 @@ export function Muted({ children }: { children: ReactNode }) {
   )
 }
 
+// The card's buttons, at its end (.tr-plan-foot, .tr-card-actions).
+export function Actions({ children }: { children: ReactNode }) {
+  return <View style={styles.actions}>{children}</View>
+}
+
+// Pick one, as pills (.tr-choice): the routine done, the level, the place.
+export function Choices<T extends string>({ label, options, value, onChange }: {
+  label: string
+  options: { value: T; label: string }[]
+  value: T
+  onChange: (value: T) => void
+}) {
+  return (
+    <View style={styles.choicesWrap}>
+      <Text font="semibold" size={13} color={colors.textHeading}>
+        {label}
+      </Text>
+      <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel={label}>
+        {options.map((o) => {
+          const on = o.value === value
+          return (
+            <Pressable
+              key={o.value}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              onPress={() => onChange(o.value)}
+              style={[styles.choice, on && styles.choiceOn]}
+            >
+              <Text size={14} color={on ? colors.textHeading : colors.text}>
+                {o.label}
+              </Text>
+            </Pressable>
+          )
+        })}
+      </View>
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
   card: { gap: 10 },
   kicker: { letterSpacing: 0.75 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8, paddingTop: 6 },
+  choicesWrap: { gap: 8 },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  choice: { paddingVertical: 7, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1, borderColor: colors.border },
+  choiceOn: { borderColor: colors.accent, backgroundColor: colors.accentBg },
 })

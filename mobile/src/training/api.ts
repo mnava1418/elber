@@ -1,10 +1,9 @@
-import { apiGetAuth } from '../lib/api'
-import type { ReadyPlan, TrainingPlan } from './plan'
+import { apiDeleteAuth, apiGetAuth, apiPatchAuth, apiPostAuth, apiPutAuth } from '../lib/api'
+import type { PlanRoutine, ReadyPlan, TrainingPlan } from './plan'
 
 // Contract of the backend's training API (/training). Copy of
 // web/src/training/api.ts (itself a copy of backEnd/src/modules/training):
-// change them together. Only the reads so far; the training screen's
-// actions arrive in phase 11.
+// change them together.
 const API = '/training'
 
 export interface TrainingSession {
@@ -83,7 +82,42 @@ export interface TrainingPage {
   progress: TrainingProgress
 }
 
+export type MeasurementDraft = Omit<BodyMeasurement, 'id'>
+
+// What the screen sends to change a plan: routines that stay keep their id.
+export type PlanDraft = Pick<TrainingPlan, 'name' | 'goal' | 'notes' | 'durationWeeks' | 'daysPerWeek'> & {
+  routines: (Omit<PlanRoutine, 'id'> & { id?: string })[]
+}
+
+const plan = (id: string) => `${API}/plans/${encodeURIComponent(id)}`
+
 export const getPage = (today: string, from: string) => apiGetAuth<TrainingPage>(`${API}/page?today=${today}&from=${from}`)
 
 // Only the summary: what Inicio's training card shows.
 export const getSummary = (today: string) => apiGetAuth<TrainingSummary>(`${API}/summary?today=${today}`)
+
+export const updatePlan = (id: string, draft: PlanDraft) => apiPutAuth<TrainingPlan>(plan(id), draft)
+
+export const updateReadyPlan = (draft: PlanDraft) => apiPutAuth<ReadyPlan>(`${API}/plans/ready`, draft)
+
+export const discardReadyPlan = () => apiDeleteAuth(`${API}/plans/ready`)
+
+// Makes it the active plan from today. With a plan active, closeActive says
+// the user agreed to close it today; without it the backend answers 409.
+export const startReadyPlan = (today: string, closeActive: boolean) =>
+  apiPostAuth<TrainingPlan>(`${API}/plans/ready/start`, { today, closeActive })
+
+export const closePlan = (id: string, closedOn: string) => apiPostAuth<TrainingPlan>(`${plan(id)}/close`, { closedOn })
+
+// One per day: marking it again changes its routine. routineId null: only the day.
+export const markSession = (date: string, routineId: string | null, today: string) =>
+  apiPutAuth<TrainingSession>(`${API}/sessions/${date}`, { routineId, today })
+
+export const unmarkSession = (date: string) => apiDeleteAuth(`${API}/sessions/${date}`)
+
+// Only the fields sent change; null clears one.
+export const updateProfile = (changes: Partial<TrainingProfile>) => apiPatchAuth<TrainingProfile>(`${API}/profile`, changes)
+
+export const addMeasurement = (draft: MeasurementDraft) => apiPostAuth<BodyMeasurement>(`${API}/measurements`, draft)
+
+export const deleteMeasurement = (id: string) => apiDeleteAuth(`${API}/measurements/${encodeURIComponent(id)}`)

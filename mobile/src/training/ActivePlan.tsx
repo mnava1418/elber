@@ -1,8 +1,11 @@
 import { router } from 'expo-router'
-import { StyleSheet, View } from 'react-native'
+import { useState } from 'react'
+import { Alert, StyleSheet, View } from 'react-native'
 import { Button, Text } from '../components'
 import { brand, colors } from '../theme'
-import { Kicker, Muted, Title, TrCard } from './pieces'
+import type { PlanDraft } from './api'
+import { PlanEditor } from './PlanEditor'
+import { Actions, Kicker, Muted, Title, TrCard } from './pieces'
 import { daysBetween, plannedEndOf, shortDate, type TrainingPlan } from './plan'
 import { RoutineList } from './RoutineList'
 
@@ -12,11 +15,16 @@ interface Props {
   hasReadyPlan: boolean
   today: string
   nextRoutineId: string | null
+  busy: boolean
+  onClose: (planId: string) => void
+  onSave: (planId: string, draft: PlanDraft) => Promise<boolean>
 }
 
-// The active plan (web/src/training/ActivePlan.tsx). Editing and closing it
-// arrive in phase 11.
-export function ActivePlan({ plan, hasReadyPlan, today, nextRoutineId }: Props) {
+// The active plan, and the only place where it is closed: Elber can't
+// (web/src/training/ActivePlan.tsx).
+export function ActivePlan({ plan, hasReadyPlan, today, nextRoutineId, busy, onClose, onSave }: Props) {
+  const [editing, setEditing] = useState(false)
+
   if (!plan && hasReadyPlan) return null
   if (!plan) {
     return (
@@ -30,6 +38,12 @@ export function ActivePlan({ plan, hasReadyPlan, today, nextRoutineId }: Props) 
       </TrCard>
     )
   }
+
+  const confirmClose = (p: TrainingPlan) =>
+    Alert.alert('¿Cerrar el plan?', 'Se cerrará hoy y pasará a tu historial. Después puedes iniciar otro plan que te arme Elber.', [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Sí, cerrar plan', style: 'destructive', onPress: () => onClose(p.id) },
+    ])
 
   // The week it is in; past its duration it keeps counting until it is closed.
   const week = Math.floor(daysBetween(plan.startedOn, today) / 7) + 1
@@ -53,6 +67,11 @@ export function ActivePlan({ plan, hasReadyPlan, today, nextRoutineId }: Props) 
           {plan.notes}
         </Text>
       ) : null}
+      <Actions>
+        <Button title="Editar plan" variant="ghost" disabled={busy} onPress={() => setEditing(true)} />
+        <Button title="Cerrar plan" variant="ghost" disabled={busy} onPress={() => confirmClose(plan)} />
+      </Actions>
+      {editing && <PlanEditor title="Editar plan" plan={plan} busy={busy} onSave={(draft) => onSave(plan.id, draft)} onClose={() => setEditing(false)} />}
     </TrCard>
   )
 }
