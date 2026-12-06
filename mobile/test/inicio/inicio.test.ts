@@ -8,7 +8,7 @@ import { weekdayInitial, whenUpdated } from '../../src/inicio/format'
 import { detail, headline } from '../../src/inicio/training-text'
 import { diaryWeek, errorText, type TrainingCardData } from '../../src/inicio/useInicio'
 import { MIN_RELOAD_GAP_MS, shouldReload } from '../../src/inicio/useReloadOnReturn'
-import { addDays, localToday } from '../../src/training/dates'
+import { addDays, localToday } from '../../src/training/plan'
 
 describe('dates', () => {
   it('adds days across months and years in UTC', () => {

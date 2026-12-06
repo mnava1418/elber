@@ -3,7 +3,7 @@ import { CHAT, DIARY } from '../chat/section'
 import { getToday, listConversations, type ConversationSummary } from '../chat/history'
 import { ApiError, NetworkError } from '../lib/api'
 import { getSummary } from '../training/api'
-import { addDays, localToday } from '../training/dates'
+import { addDays, localToday } from '../training/plan'
 
 // Copy of web/src/inicio/useInicio.ts, plus reloading (pull to refresh, and
 // coming back to Inicio): a phone keeps the screen alive instead of
