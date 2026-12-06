@@ -1,8 +1,7 @@
 // A training plan, as the training API and the chat's 'training_plan' widget
-// send it. Copy of web/src/training/plan.ts (itself a copy of Plan in
-// backEnd/src/modules/training/domain/plan.ts): change them together. Only
-// what the chat's widget needs so far; the training page brings the rest
-// (phase 10).
+// send it, and the day helpers of the training screen. Copy of
+// web/src/training/plan.ts (itself a copy of Plan in
+// backEnd/src/modules/training/domain/plan.ts): change them together.
 export interface PlanExercise {
   name: string
   sets: number
@@ -59,4 +58,40 @@ export function restLabel(seconds: number) {
   const min = Math.floor(seconds / 60)
   const sec = seconds % 60
   return sec ? `${min}:${String(sec).padStart(2, '0')}` : `${min} min`
+}
+
+// Last day of the plan as planned (it may be closed before or after).
+export const plannedEndOf = (plan: Pick<TrainingPlan, 'startedOn' | 'durationWeeks'>) => addDays(plan.startedOn, plan.durationWeeks * 7 - 1)
+
+// Days are "YYYY-MM-DD" and their math is done in UTC, like the backend, so
+// the user's time zone never shifts them.
+export function addDays(date: string, days: number) {
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+export const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000)
+
+// The user's today, on their device: the backend never decides it.
+export function localToday(now = new Date()) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
+// The Monday of a day's week: weeks start on Monday, like the streak's.
+export function mondayOf(date: string) {
+  const weekday = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7
+  return addDays(date, -weekday)
+}
+
+// The streak's calendar shows this week and the three before it.
+export const CALENDAR_WEEKS = 4
+
+export const calendarStartOf = (today: string) => addDays(mondayOf(today), -7 * (CALENDAR_WEEKS - 1))
+
+// "2026-11-17" → "Martes 17 nov".
+export function longDay(date: string) {
+  const weekday = new Date(`${date}T00:00:00Z`).toLocaleDateString('es-MX', { weekday: 'long', timeZone: 'UTC' })
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${shortDate(date)}`
 }
