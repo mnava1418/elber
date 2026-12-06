@@ -10,13 +10,13 @@ import { MeasurementsCard } from '../../training/MeasurementsCard'
 import { Muted } from '../../training/pieces'
 import { PlanHistory } from '../../training/PlanHistory'
 import { ProfileCard } from '../../training/ProfileCard'
+import { ProgressCard } from '../../training/ProgressCard'
 import { ReadyPlanCard } from '../../training/ReadyPlanCard'
 import { StreakCard } from '../../training/StreakCard'
 import { useTraining } from '../../training/useTraining'
 
 // The training screen (web/src/pages/Training.tsx): the day, the streak, the
-// plans, the measurements, the profile and the history. The progress charts
-// arrive in phase 12.
+// plans, the progress, the measurements, the profile and the history.
 export default function Training() {
   const t = useTraining()
   const { loaded, error, refreshing, refresh, reload, busy } = t
@@ -77,6 +77,7 @@ export default function Training() {
           onClose={t.close}
           onSave={t.savePlan}
         />
+        <ProgressCard progress={page.progress} />
         <MeasurementsCard
           measurements={page.progress.measurements}
           due={page.summary.measurementDue}
