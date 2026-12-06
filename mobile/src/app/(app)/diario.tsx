@@ -1,6 +1,7 @@
-import ComingSoon from '../../components/ComingSoon'
+import ChatScreen from '../../chat/ChatScreen'
+import { DIARY } from '../../chat/section'
 
-// Today's diary conversation. The diary arrives in phase 9.
+// /diario?id=YYYY-MM-DD opens that day; without an id, today's.
 export default function Diary() {
-  return <ComingSoon title="Diario" />
+  return <ChatScreen section={DIARY} />
 }
