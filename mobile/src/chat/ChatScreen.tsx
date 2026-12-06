@@ -12,7 +12,7 @@ import ChatDialog from './ChatDialog'
 import ChatHeader from './ChatHeader'
 import { Composer } from './Composer'
 import { ConversationsDrawer, useEdgeSwipe } from './ConversationsDrawer'
-import { getConversation, MAX_TITLE_LENGTH, toTurns, type ConversationSummary } from './history'
+import { getConversation, getToday, MAX_TITLE_LENGTH, toTurns, type ConversationSummary } from './history'
 import { ElberMessage, UserMessage } from './Messages'
 import type { ChatSection } from './section'
 import type { Turn } from './types'
@@ -23,14 +23,16 @@ import { useForegroundReconnect } from './useForegroundReconnect'
 type LoadState = 'idle' | 'loading' | 'not_found' | 'error'
 
 // The screen of a chat section (web/src/pages/Chat.tsx). Like the web's URL,
-// the route's `id` decides which conversation is on screen (none: a new one).
+// the route's `id` decides which conversation is on screen (none: a new one,
+// or in the diary, today's).
 // It is a search param of this one screen, not a route of its own, so
 // switching conversations only changes the param: same screen, same socket.
 export default function ChatScreen({ section }: { section: ChatSection }) {
+  const { api, daily } = section
   const { user } = useAuth()
   const name = (user?.displayName || user?.email?.split('@')[0] || 'tú').split(' ')[0]
   const { id: routeId } = useLocalSearchParams<{ id?: string }>()
-  const history = useConversations(section.api)
+  const history = useConversations(api)
   const { touch } = history
   const onConversation = useCallback(
     (id: string, title: string) => {
@@ -53,12 +55,38 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
   // Why the conversation in the route didn't load, for that id and attempt.
   const [loadFailure, setLoadFailure] = useState<{ id: string; state: 'not_found' | 'error' } | null>(null)
   const [loadAttempt, setLoadAttempt] = useState(0)
-  const failed = loadFailure && loadFailure.id === routeId ? loadFailure.state : null
-  const loadState: LoadState = routeId && routeId !== conversation ? (failed ?? 'loading') : 'idle'
+  // In the diary, today's conversation before its first message: there is
+  // nothing to load yet, and the first message starts it.
+  const [unstarted, setUnstarted] = useState<string | null>(null)
+  // Without an id, a failure is of finding out which day is today's.
+  const failed = loadFailure && loadFailure.id === (routeId ?? '') ? loadFailure.state : null
+  const loadState: LoadState = routeId
+    ? routeId === conversation || routeId === unstarted
+      ? 'idle'
+      : (failed ?? 'loading')
+    : daily
+      ? (failed ?? 'loading')
+      : 'idle'
   // What the delete dialog asks about: one conversation, or all of them.
   const [pendingDelete, setPendingDelete] = useState<ConversationSummary | 'all' | null>(null)
   const [deleteStatus, setDeleteStatus] = useState<'idle' | 'deleting' | 'error'>('idle')
   const [renaming, setRenaming] = useState<ConversationSummary | null>(null)
+
+  // The diary opens on today: the backend says which day that is.
+  useEffect(() => {
+    if (!daily || routeId) return
+    let cancelled = false
+    getToday(api)
+      .then((today) => {
+        if (!cancelled) router.setParams({ id: today.id })
+      })
+      .catch(() => {
+        if (!cancelled) setLoadFailure({ id: '', state: 'error' })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [daily, routeId, api, loadAttempt])
 
   // Follows the route. When it already shows that conversation (e.g. the one
   // the first message just created) there is nothing to load.
@@ -67,17 +95,27 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
     reset()
     if (!routeId) return
     let cancelled = false
-    getConversation(section.api, routeId)
+    getConversation(api, routeId)
       .then((saved) => {
         if (!cancelled) show(saved.id, toTurns(saved.messages))
       })
-      .catch((error: unknown) => {
-        if (!cancelled) setLoadFailure({ id: routeId, state: error instanceof ApiError && error.status === 404 ? 'not_found' : 'error' })
+      .catch(async (error: unknown) => {
+        const notFound = error instanceof ApiError && error.status === 404
+        // A missing diary day may just be today's, not started yet.
+        if (notFound && daily) {
+          const today = await getToday(api).catch(() => null)
+          if (cancelled) return
+          if (today?.id === routeId) {
+            setUnstarted(routeId)
+            return
+          }
+        }
+        if (!cancelled) setLoadFailure({ id: routeId, state: notFound ? 'not_found' : 'error' })
       })
     return () => {
       cancelled = true
     }
-  }, [routeId, loadAttempt, reset, show, currentConversation, section.api])
+  }, [routeId, loadAttempt, reset, show, currentConversation, api, daily])
 
   function handleSend(text: string) {
     const result = send(text)
@@ -86,6 +124,7 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
     return result
   }
 
+  // In the diary, back to today.
   function handleNew() {
     // Already without an id while the first message creates one: the
     // route doesn't change, so reset here.
@@ -142,7 +181,7 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
       <Stack.Screen options={{ gestureEnabled: false }} />
       <SafeAreaView style={styles.flex} edges={['top']}>
         <KeyboardAvoidingView style={styles.flex} behavior="padding">
-          <ChatHeader connection={connection} onOpenHistory={openDrawer} onNew={handleNew} />
+          <ChatHeader connection={connection} onOpenHistory={openDrawer} onNew={daily ? undefined : handleNew} />
 
           {connection === 'reconnecting' && (
             <View style={styles.banner} accessibilityLiveRegion="polite">
@@ -163,6 +202,7 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
           {loadState !== 'idle' ? (
             <LoadMessage
               state={loadState}
+              daily={daily}
               onNew={handleNew}
               onRetry={() => {
                 setLoadFailure(null)
@@ -235,7 +275,7 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
         status={history.status}
         hasMore={history.hasMore}
         activeId={routeId}
-        onNew={handleNew}
+        onNew={daily ? undefined : handleNew}
         onSelect={handleSelect}
         onRename={setRenaming}
         onDelete={setPendingDelete}
@@ -352,7 +392,7 @@ function Mascot({ source }: { source: number }) {
   )
 }
 
-function LoadMessage({ state, onNew, onRetry }: { state: Exclude<LoadState, 'idle'>; onNew: () => void; onRetry: () => void }) {
+function LoadMessage({ state, daily, onNew, onRetry }: { state: Exclude<LoadState, 'idle'>; daily: boolean; onNew: () => void; onRetry: () => void }) {
   return (
     <ScrollView contentContainerStyle={styles.empty}>
       <Mascot source={state === 'loading' ? MASCOTS.idle : MASCOTS.surprise} />
@@ -365,9 +405,11 @@ function LoadMessage({ state, onNew, onRetry }: { state: Exclude<LoadState, 'idl
         {state === 'not_found' && (
           <>
             <Text font="display" size={26} color={brand.mint} style={styles.center}>
-              No encontré esta conversación
+              {daily ? 'No encontré este día' : 'No encontré esta conversación'}
             </Text>
-            <Text style={styles.center}>Puede que la hayas borrado. Empieza una nueva cuando quieras.</Text>
+            <Text style={styles.center}>
+              {daily ? 'Puede que lo hayas borrado. Platícame de hoy cuando quieras.' : 'Puede que la hayas borrado. Empieza una nueva cuando quieras.'}
+            </Text>
           </>
         )}
         {state === 'error' && (
@@ -379,7 +421,7 @@ function LoadMessage({ state, onNew, onRetry }: { state: Exclude<LoadState, 'idl
           </>
         )}
       </View>
-      {state === 'not_found' && <Button title="Nueva conversación" onPress={onNew} />}
+      {state === 'not_found' && <Button title={daily ? 'Ir a hoy' : 'Nueva conversación'} onPress={onNew} />}
       {state === 'error' && <Button title="Reintentar" onPress={onRetry} />}
     </ScrollView>
   )
