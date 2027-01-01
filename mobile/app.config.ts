@@ -19,6 +19,9 @@ const config: ExpoConfig = {
     infoPlist: {
       // Only HTTPS: without this, App Store Connect asks on every build.
       ITSAppUsesNonExemptEncryption: false,
+      // The app never opens the photos, so nobody sees this. expo-file-system has
+      // code that can, and Apple rejects the upload without a text for it.
+      NSPhotoLibraryUsageDescription: 'Elber no usa tus fotos. Si algún día las necesita, te pedirá permiso antes.',
     },
   },
   android: {
