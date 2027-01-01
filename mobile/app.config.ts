@@ -2,9 +2,8 @@ import type { ExpoConfig } from 'expo/config'
 
 const MICROPHONE_TEXT = 'Elber usa el micrófono para escucharte mientras lo llamas.'
 
-// TS instead of app.json so later phases can read env vars here (e.g. the EAS
-// project id). The app's own variables are EXPO_PUBLIC_* and are validated in
-// src/config/env.ts, not here.
+// TS instead of app.json for its comments and types. The app's own variables
+// are EXPO_PUBLIC_* and are validated in src/config/env.ts, not here.
 const config: ExpoConfig = {
   name: 'Elber',
   slug: 'elber',
@@ -17,6 +16,13 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: 'tech.namart.elber',
     supportsTablet: false,
+    infoPlist: {
+      // Only HTTPS: without this, App Store Connect asks on every build.
+      ITSAppUsesNonExemptEncryption: false,
+      // The app never opens the photos, so nobody sees this. expo-file-system has
+      // code that can, and Apple rejects the upload without a text for it.
+      NSPhotoLibraryUsageDescription: 'Elber no usa tus fotos. Si algún día las necesita, te pedirá permiso antes.',
+    },
   },
   android: {
     package: 'tech.namart.elber',
@@ -45,6 +51,8 @@ const config: ExpoConfig = {
         locationAlwaysPermission: false,
         motionUsagePermission: false,
         locationFullAccuracyPermission: false,
+        // iOS asks for the approximate location from the start: the weather needs no more.
+        isIosReducedAccuracyByDefault: true,
       },
     ],
     // Calls: Elber's voice only with the app open. Background playback would
@@ -62,6 +70,9 @@ const config: ExpoConfig = {
     // gradient, so there's no flash when the app takes over.
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: '#051820' }],
   ],
+  // The project in EAS (expo.dev, account namart). An id, not a secret.
+  owner: 'namart',
+  extra: { eas: { projectId: '5b92a0c5-8650-444f-ac93-88e12b4cb7f6' } },
   experiments: {
     typedRoutes: true,
   },
