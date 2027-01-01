@@ -21,7 +21,8 @@ const config: ExpoConfig = {
   android: {
     package: 'tech.namart.elber',
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      // Behind the background image, in case a launcher doesn't draw it.
+      backgroundColor: '#051820',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -57,8 +58,8 @@ const config: ExpoConfig = {
         speechRecognitionPermission: 'Elber convierte en texto lo que le dices en una llamada para poder contestarte.',
       },
     ],
-    // Placeholder image until the real splash and icon (phase 15). The color is
-    // colors.bg, the dark end of the screens' gradient, so there's no flash.
+    // The logo's flames. The color is colors.bg, the dark end of the screens'
+    // gradient, so there's no flash when the app takes over.
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: '#051820' }],
   ],
   experiments: {

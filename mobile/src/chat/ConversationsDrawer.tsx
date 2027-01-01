@@ -108,6 +108,8 @@ export function ConversationsDrawer(props: Props) {
       <Animated.View
         style={[styles.panel, { width: panelWidth, paddingTop: insets.top, paddingBottom: insets.bottom, transform: [{ translateX }] }]}
         accessibilityViewIsModal
+        // VoiceOver's two-finger Z.
+        onAccessibilityEscape={onClose}
         accessibilityLabel="Conversaciones"
         {...closeSwipe}
       >
@@ -125,7 +127,7 @@ function Panel({ conversations, status, hasMore, activeId, onClose, onNew, onSel
   return (
     <>
       <View style={styles.head}>
-        <Text font="display" size={16} color={colors.textHeading}>
+        <Text font="display" size={16} color={colors.textHeading} accessibilityRole="header">
           Conversaciones
         </Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Cerrar conversaciones" onPress={onClose} hitSlop={8} style={styles.iconButton}>
@@ -150,7 +152,7 @@ function Panel({ conversations, status, hasMore, activeId, onClose, onNew, onSel
         onEndReached={autoLoad ? onLoadMore : undefined}
         onEndReachedThreshold={0.5}
         renderSectionHeader={({ section }) => (
-          <Text size={11.5} color={chatColors.muted} style={styles.group}>
+          <Text size={11.5} color={chatColors.muted} style={styles.group} accessibilityRole="header">
             {section.title.toUpperCase()}
           </Text>
         )}
@@ -216,7 +218,7 @@ const styles = StyleSheet.create({
     borderRightColor: chatColors.headerLine,
     backgroundColor: colors.bg,
   },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 56, paddingLeft: 18, paddingRight: 10 },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56, paddingLeft: 18, paddingRight: 10 },
   iconButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   new: {
     flexDirection: 'row',

@@ -1,11 +1,13 @@
 import { StyleSheet, View } from 'react-native'
-import { Text } from '../components'
+import { Text, TIGHT_TEXT_SCALE, useTextScale } from '../components'
 import { colors } from '../theme'
 import { restLabel, type PlanRoutine } from './plan'
 
 // A plan's routines with their exercises, as the gym reads them: 4×6 · 135 lb · 2:30
 // (web/src/training/RoutineList.tsx).
 export function RoutineList({ routines, highlight }: { routines: PlanRoutine[]; highlight?: string | null }) {
+  // With big text the numbers go under the name instead of squeezing it.
+  const stacked = useTextScale() > TIGHT_TEXT_SCALE
   return (
     <View style={styles.list}>
       {routines.map((routine) => {
@@ -24,8 +26,8 @@ export function RoutineList({ routines, highlight }: { routines: PlanRoutine[]; 
             </View>
             {routine.exercises.map(({ name, sets, reps, weightLb, restSeconds, notes }, i) => (
               <View key={i}>
-                <View style={styles.exercise}>
-                  <Text size={14} style={styles.flex}>
+                <View style={[styles.exercise, stacked && styles.stacked]}>
+                  <Text size={14} style={!stacked && styles.flex}>
                     {name}
                   </Text>
                   <Text font="mono" size={13} color={colors.textHeading}>
@@ -56,4 +58,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   badge: { paddingVertical: 2, paddingHorizontal: 8, borderRadius: 999, backgroundColor: colors.accentBg, overflow: 'hidden' },
   exercise: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
+  stacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 0 },
 })

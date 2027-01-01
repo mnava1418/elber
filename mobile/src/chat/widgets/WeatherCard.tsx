@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { Text } from '../../components'
+import { Text, TIGHT_TEXT_SCALE, useTextScale } from '../../components'
 import { AlertIcon, ChevronIcon } from '../../components/icons'
 import { chatColors, gradients } from '../../theme'
 import { WeatherIcon } from './WeatherIcon'
@@ -14,7 +14,7 @@ const SHOW_RAIN_FROM = 20
 
 function RainChance({ chance, style }: { chance: number; style?: object }) {
   return (
-    <Text size={11.5} color={chatColors.weatherRain} style={style}>
+    <Text size={11.5} color={chatColors.weatherRain} maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={style}>
       {chance >= SHOW_RAIN_FROM ? `${chance}%` : ''}
     </Text>
   )
@@ -53,6 +53,9 @@ function WeatherAlert({ alert, today }: { alert: Alert; today: string }) {
 export function WeatherCard({ report }: { report: WeatherReport }) {
   const { place, localTime, current, hourly, daily, alerts } = report
   const today = localTime.slice(0, 10)
+  // The hours and days line up in columns: their text grows less, and the columns with it.
+  const scale = useTextScale(TIGHT_TEXT_SCALE)
+  const wide = (width: number) => ({ width: width * scale })
   // Hours without a chance of rain don't get an empty row.
   const rainSoon = hourly.some((h) => h.rainChance >= SHOW_RAIN_FROM)
 
@@ -116,12 +119,12 @@ export function WeatherCard({ report }: { report: WeatherReport }) {
       {hourly.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.hours} contentContainerStyle={styles.hoursContent} accessibilityLabel="Próximas horas">
           {hourly.map((h) => (
-            <View key={h.time} style={styles.hour} accessible accessibilityLabel={`${hourOf(h.time)}, ${deg(h.temp)}, ${h.description}`}>
-              <Text size={12} color={chatColors.muted}>
+            <View key={h.time} style={[styles.hour, wide(46)]} accessible accessibilityLabel={`${hourOf(h.time)}, ${deg(h.temp)}, ${h.description}`}>
+              <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} size={12} color={chatColors.muted}>
                 {hourOf(h.time)}
               </Text>
               <WeatherIcon code={h.icon} size={20} />
-              <Text size={14} font="semibold" color={chatColors.inkStrong}>
+              <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} size={14} font="semibold" color={chatColors.inkStrong}>
                 {deg(h.temp)}
               </Text>
               {rainSoon && <RainChance chance={h.rainChance} />}
@@ -134,12 +137,12 @@ export function WeatherCard({ report }: { report: WeatherReport }) {
         <View style={styles.days} accessibilityLabel="Próximos días">
           {daily.map((d, i) => (
             <View key={d.date} style={styles.day} accessible accessibilityLabel={`${dayLabel(d.date, today)}: ${d.summary}, ${deg(d.min)} a ${deg(d.max)}`}>
-              <Text size={14} font={i === 0 ? 'semibold' : 'regular'} color={i === 0 ? chatColors.inkStrong : chatColors.ink} style={styles.dayName}>
+              <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} size={14} font={i === 0 ? 'semibold' : 'regular'} color={i === 0 ? chatColors.inkStrong : chatColors.ink} style={wide(58)}>
                 {capitalize(dayLabel(d.date, today))}
               </Text>
               <WeatherIcon code={d.icon} size={20} />
-              <RainChance chance={d.rainChance} style={styles.dayRain} />
-              <Text size={14} color={chatColors.muted} style={styles.dayMin}>
+              <RainChance chance={d.rainChance} style={[styles.dayRain, wide(36)]} />
+              <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} size={14} color={chatColors.muted} style={[styles.dayMin, wide(30)]}>
                 {deg(d.min)}
               </Text>
               <View style={styles.range}>
@@ -147,7 +150,7 @@ export function WeatherCard({ report }: { report: WeatherReport }) {
                   style={[styles.rangeFill, { left: `${((d.min - low) / span) * 100}%`, width: `${((d.max - d.min) / span) * 100}%` }]}
                 />
               </View>
-              <Text size={14} font="semibold" color={chatColors.inkStrong} style={styles.dayMax}>
+              <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} size={14} font="semibold" color={chatColors.inkStrong} style={[styles.dayMax, wide(30)]}>
                 {deg(d.max)}
               </Text>
             </View>
@@ -185,13 +188,12 @@ const styles = StyleSheet.create({
   // Edge to edge inside the card, like the web's negative margins.
   hours: { marginHorizontal: -PAD, borderTopWidth: 1, borderTopColor: chatColors.line },
   hoursContent: { gap: 4, paddingTop: 12, paddingHorizontal: PAD },
-  hour: { width: 46, alignItems: 'center', gap: 6, paddingVertical: 4 },
+  hour: { alignItems: 'center', gap: 6, paddingVertical: 4 },
   days: { paddingTop: 12, borderTopWidth: 1, borderTopColor: chatColors.line },
   day: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 34 },
-  dayName: { width: 52 },
-  dayRain: { width: 36, textAlign: 'right' },
-  dayMin: { width: 30, textAlign: 'right', fontVariant: ['tabular-nums'] },
-  dayMax: { width: 30, fontVariant: ['tabular-nums'] },
+  dayRain: { textAlign: 'right' },
+  dayMin: { textAlign: 'right', fontVariant: ['tabular-nums'] },
+  dayMax: { fontVariant: ['tabular-nums'] },
   range: { flex: 1, height: 5, borderRadius: 3, backgroundColor: chatColors.weatherRangeTrack },
   rangeFill: { position: 'absolute', top: 0, bottom: 0, minWidth: 5, borderRadius: 3, backgroundImage: gradients.range },
 })

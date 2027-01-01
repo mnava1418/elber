@@ -1,14 +1,14 @@
 import { router } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
-import { Button, Text } from '../components'
+import { Button, LoadError, Text, TIGHT_TEXT_SCALE } from '../components'
 import { TrainingIcon } from '../components/icons'
 import { brand, colors } from '../theme'
-import { DashCard, DashError, DashLabel, DashLoading, DashText, DashTitle } from './DashCard'
+import { DashCard, DashLabel, DashLoading, DashText, DashTitle, type RetryProps } from './DashCard'
 import { detail, headline } from './training-text'
 import type { CardState, TrainingCardData } from './useInicio'
 
 // Training: what today holds, plus the streak and this week's count (web/src/inicio/TrainingCard.tsx).
-export default function TrainingCard({ state }: { state: CardState<TrainingCardData> }) {
+export default function TrainingCard({ state, ...retry }: { state: CardState<TrainingCardData> } & RetryProps) {
   if (state.status === 'unavailable') return null
   const data = state.status === 'ready' ? state.data : null
 
@@ -16,7 +16,7 @@ export default function TrainingCard({ state }: { state: CardState<TrainingCardD
     <DashCard>
       <DashLabel icon={<TrainingIcon size={22} color={brand.mint} />} text="Entrenamiento" color={brand.mint} />
       {state.status === 'loading' && <DashLoading />}
-      {state.status === 'error' && <DashError message={state.message} />}
+      {state.status === 'error' && <LoadError message={state.message} {...retry} />}
       {data && (
         <>
           <DashTitle>{headline(data)}</DashTitle>
@@ -43,7 +43,7 @@ export default function TrainingCard({ state }: { state: CardState<TrainingCardD
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${value} ${label}`}>
-      <Text font="displayBold" size={22} color={colors.textHeading}>
+      <Text font="displayBold" size={22} color={colors.textHeading} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>
         {value}
       </Text>
       <Text size={13} color={colors.textMuted}>

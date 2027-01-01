@@ -1,15 +1,15 @@
 import { router } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
-import { Button, Text } from '../components'
+import { Button, LoadError, Text } from '../components'
 import { DiaryIcon } from '../components/icons'
 import { DIARY } from '../chat/section'
 import { colors } from '../theme'
-import { DashCard, DashError, DashLabel, DashLoading, DashText, DashTitle } from './DashCard'
+import { DashCard, DashLabel, DashLoading, DashText, DashTitle, type RetryProps } from './DashCard'
 import { weekdayInitial, weekdayName } from './format'
 import type { CardState, DiaryCardData } from './useInicio'
 
 // The diary: whether we talked today, and the last week at a glance (web/src/inicio/DiaryCard.tsx).
-export default function DiaryCard({ state }: { state: CardState<DiaryCardData> }) {
+export default function DiaryCard({ state, ...retry }: { state: CardState<DiaryCardData> } & RetryProps) {
   // Not this user's section: no card at all.
   if (state.status === 'unavailable') return null
   const data = state.status === 'ready' ? state.data : null
@@ -19,7 +19,7 @@ export default function DiaryCard({ state }: { state: CardState<DiaryCardData> }
     <DashCard>
       <DashLabel icon={<DiaryIcon size={22} color={colors.diary} />} text="Diario" color={colors.diary} />
       {state.status === 'loading' && <DashLoading />}
-      {state.status === 'error' && <DashError message={state.message} />}
+      {state.status === 'error' && <LoadError message={state.message} {...retry} />}
       {data && (
         <>
           <DashTitle>{data.talkedToday ? 'Ya platicamos hoy' : 'Aún no platicamos hoy'}</DashTitle>

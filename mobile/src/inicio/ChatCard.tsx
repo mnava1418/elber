@@ -1,15 +1,15 @@
 import { router } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Button, Skeleton, Text } from '../components'
+import { Button, LoadError, Skeleton, Text } from '../components'
 import { ChatIcon, SendIcon } from '../components/icons'
 import { CHAT } from '../chat/section'
 import { brand, colors } from '../theme'
-import { DashCard, DashError, DashLabel, DashText, DashTitle } from './DashCard'
+import { DashCard, DashLabel, DashText, DashTitle, type RetryProps } from './DashCard'
 import { whenUpdated } from './format'
 import type { CardState, ChatCardData } from './useInicio'
 
 // The chat: the latest conversations to pick up again (web/src/inicio/ChatCard.tsx).
-export default function ChatCard({ state }: { state: CardState<ChatCardData> }) {
+export default function ChatCard({ state, ...retry }: { state: CardState<ChatCardData> } & RetryProps) {
   if (state.status === 'unavailable') return null
   const recent = state.status === 'ready' ? state.data.recent : []
   const isNew = state.status === 'ready' && recent.length === 0
@@ -24,7 +24,7 @@ export default function ChatCard({ state }: { state: CardState<ChatCardData> }) 
 
       <View style={styles.list}>
         {state.status === 'loading' && [0, 1, 2].map((i) => <Skeleton key={i} height={64} radius={12} />)}
-        {state.status === 'error' && <DashError message={state.message} />}
+        {state.status === 'error' && <LoadError message={state.message} {...retry} />}
         {recent.map((c) => (
           <Pressable
             key={c.id}

@@ -26,6 +26,6 @@ export default function SectionHeader({ title }: { title: string }) {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   back: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', marginLeft: -6 },
 })

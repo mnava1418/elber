@@ -1,7 +1,7 @@
-import { useId, useState, type ComponentRef, type Ref } from 'react'
+import { useState, type ComponentRef, type Ref } from 'react'
 import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native'
 import { colors, fonts, shadows } from '../theme'
-import Text from './Text'
+import Text, { MAX_TEXT_SCALE } from './Text'
 
 type TextFieldProps = TextInputProps & {
   label: string
@@ -15,19 +15,21 @@ type TextFieldProps = TextInputProps & {
 
 // web/src/components/TextField.tsx plus the login page's error and password states.
 export default function TextField({ label, error, password = false, style, onFocus, onBlur, ref, ...rest }: TextFieldProps) {
-  const id = useId()
   const [focused, setFocused] = useState(false)
   const [visible, setVisible] = useState(false)
 
   return (
     <View style={styles.field}>
-      <Text nativeID={id} font="semibold" size={13} color={colors.textHeading}>
+      <Text font="semibold" size={13} color={colors.textHeading}>
         {label}
       </Text>
       <View>
         <TextInput
           ref={ref}
-          accessibilityLabelledBy={id}
+          // Not accessibilityLabelledBy: it only works on Android.
+          accessibilityLabel={label}
+          accessibilityHint={error}
+          maxFontSizeMultiplier={MAX_TEXT_SCALE}
           aria-invalid={Boolean(error)}
           placeholderTextColor={colors.placeholder}
           selectionColor={colors.accent}
@@ -68,7 +70,7 @@ export default function TextField({ label, error, password = false, style, onFoc
         )}
       </View>
       {error ? (
-        <Text size={13} color={colors.errorText}>
+        <Text size={13} color={colors.errorText} accessibilityLiveRegion="polite">
           {error}
         </Text>
       ) : null}

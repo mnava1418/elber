@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AccessibilityInfo, Animated, Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Button, Text } from '../../components'
+import { Button, Text, TIGHT_TEXT_SCALE } from '../../components'
 import { HangUpIcon } from '../../components/icons'
 import { brand, chatColors } from '../../theme'
 import type { CallPhase } from './useCall'
@@ -35,7 +35,7 @@ export function CallBar({ phase, ready, heard, problem, onInterrupt, onHangUp }:
     <View style={[styles.bar, { marginBottom: Math.max(insets.bottom, 12) }]}>
       <Orb phase={phase} dim={warming} />
       <View style={styles.copy} accessibilityLiveRegion="polite">
-        <Text font="display" size={15} color={chatColors.inkStrong}>
+        <Text font="display" size={15} color={chatColors.inkStrong} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>
           {warming ? 'Un momento…' : STATUS[phase]}
         </Text>
         {!!detail && (
@@ -44,7 +44,7 @@ export function CallBar({ phase, ready, heard, problem, onInterrupt, onHangUp }:
           </Text>
         )}
       </View>
-      {phase !== 'listening' && <Button title="Interrumpir" variant="ghost" onPress={onInterrupt} style={styles.interrupt} />}
+      {phase !== 'listening' && <Button title="Interrumpir" variant="ghost" onPress={onInterrupt} maxTextScale={TIGHT_TEXT_SCALE} style={styles.interrupt} />}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Colgar"

@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native'
 import { colors } from '../theme'
 import LogoMark from './LogoMark'
-import Text from './Text'
+import Text, { TIGHT_TEXT_SCALE } from './Text'
 
 type LogoProps = {
   size?: 'sm' | 'md' | 'lg'
@@ -27,7 +27,7 @@ export default function Logo({ size = 'sm', withWordmark = true }: LogoProps) {
     >
       <LogoMark size={mark} />
       {withWordmark && (
-        <Text font="display" size={text} color={colors.textHeading}>
+        <Text font="display" size={text} color={colors.textHeading} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>
           Elber
         </Text>
       )}

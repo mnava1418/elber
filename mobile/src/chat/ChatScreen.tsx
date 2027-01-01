@@ -1,6 +1,6 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { FlatList, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AccessibilityInfo, FlatList, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Button, Text, TextField } from '../components'
 import { WifiOffIcon } from '../components/icons'
@@ -174,11 +174,21 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
   // Only the last answer can be retried (see useChat's retry).
   const lastTurnId = turns.at(-1)?.id
 
+  // Stable, unlike `retry` (it changes with every piece of an answer), so the
+  // messages that didn't change aren't drawn again.
+  const latestRetry = useRef(retry)
+  useEffect(() => {
+    latestRetry.current = retry
+  })
+  const handleRetry = useCallback((id: string) => latestRetry.current(id), [])
+
+  useAnswerAnnouncer(turns, call.phase !== 'off')
+
   const renderTurn = ({ item }: { item: Turn }) =>
     item.role === 'user' ? (
       <UserMessage turn={item} />
     ) : (
-      <ElberMessage turn={item} canRetry={canRetry && item.id === lastTurnId} onRetry={retry} />
+      <ElberMessage turn={item} canRetry={canRetry && item.id === lastTurnId} onRetry={handleRetry} />
     )
 
   return (
@@ -186,7 +196,8 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
       {/* The swipe from the left edge opens the conversations instead of going
           back (iOS); the back button and Android's back still go to Inicio. */}
       <Stack.Screen options={{ gestureEnabled: false }} />
-      <SafeAreaView style={styles.flex} edges={['top']}>
+      {/* Under the open drawer, TalkBack must not reach the chat (VoiceOver: accessibilityViewIsModal). */}
+      <SafeAreaView style={styles.flex} edges={['top']} importantForAccessibility={drawerOpen ? 'no-hide-descendants' : 'auto'}>
         <KeyboardAvoidingView style={styles.flex} behavior="padding">
           <ChatHeader connection={connection} onOpenHistory={openDrawer} onNew={daily ? undefined : handleNew} />
 
@@ -287,6 +298,7 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
               onSend={handleSend}
               onStop={stop}
               locked={loadState !== 'idle'}
+              loading={loadState === 'loading'}
               onCall={() => void call.start()}
               notice={call.problem}
             />
@@ -347,6 +359,23 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
       )}
     </View>
   )
+}
+
+// Tells screen readers that Elber finished (the web's aria-live thread). Only
+// that it did, not the whole answer, which they can then read at their pace;
+// and nothing during a call, where Elber is already talking.
+function useAnswerAnnouncer(turns: Turn[], inCall: boolean) {
+  const last = turns.at(-1)
+  const status = last?.role === 'elber' ? last.status : null
+  const live = status === 'thinking' || status === 'streaming'
+  const wasLive = useRef(false)
+  useEffect(() => {
+    if (wasLive.current && !inCall) {
+      if (status === 'done') AccessibilityInfo.announceForAccessibility('Elber respondió')
+      if (status === 'error') AccessibilityInfo.announceForAccessibility('Elber no pudo responder')
+    }
+    wasLive.current = live
+  }, [status, live, inCall])
 }
 
 interface RenameDialogProps {

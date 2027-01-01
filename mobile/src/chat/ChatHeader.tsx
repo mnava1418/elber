@@ -1,6 +1,6 @@
 import { router } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Logo, Text } from '../components'
+import { Logo, Text, TIGHT_TEXT_SCALE } from '../components'
 import { BackIcon, MenuIcon, NewChatIcon } from '../components/icons'
 import { brand, chatColors, colors } from '../theme'
 import type { ConnectionState } from './types'
@@ -52,7 +52,9 @@ export default function ChatHeader({ connection, onOpenHistory, onNew }: ChatHea
       <View style={styles.spacer} />
       <View style={styles.status} accessible accessibilityRole="text" accessibilityLabel={`Estado: ${STATUS[connection]}`}>
         <View style={[styles.dot, { backgroundColor: DOT[connection], boxShadow: `0 0 8px ${DOT[connection]}` }]} />
-        <Text size={12.5}>{STATUS[connection]}</Text>
+        <Text size={12.5} maxFontSizeMultiplier={TIGHT_TEXT_SCALE} numberOfLines={1} style={styles.statusText}>
+          {STATUS[connection]}
+        </Text>
       </View>
       {onNew && (
         <Pressable accessibilityRole="button" accessibilityLabel="Nueva conversación" hitSlop={6} onPress={onNew} style={[styles.icon, styles.last]}>
@@ -68,7 +70,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    height: 56,
+    minHeight: 56,
     paddingHorizontal: 12,
     borderBottomWidth: 1,
     borderBottomColor: chatColors.headerLine,
@@ -82,12 +84,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
-    height: 28,
+    flexShrink: 1,
+    minHeight: 28,
     paddingHorizontal: 10,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: chatColors.line,
     backgroundColor: chatColors.statusBg,
   },
+  statusText: { flexShrink: 1 },
   dot: { width: 7, height: 7, borderRadius: 4 },
 })

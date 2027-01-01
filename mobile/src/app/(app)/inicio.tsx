@@ -20,6 +20,15 @@ export default function Inicio() {
   const [leaving, setLeaving] = useState(false)
   const name = user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || ''
 
+  // For a card that failed, and for pulling down: both load every card again.
+  const retry = {
+    retrying: refreshing,
+    onRetry: () => {
+      markLoaded()
+      void refresh()
+    },
+  }
+
   async function signOut() {
     setLeaving(true)
     try {
@@ -37,10 +46,7 @@ export default function Inicio() {
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          onRefresh={() => {
-            markLoaded()
-            void refresh()
-          }}
+          onRefresh={retry.onRetry}
           tintColor={colors.accent}
           colors={[colors.accent]}
           progressBackgroundColor={colors.surface}
@@ -69,16 +75,16 @@ export default function Inicio() {
         </View>
       </View>
 
-      <ChatCard state={chat} />
-      <DiaryCard state={diary} />
-      <TrainingCard state={training} />
+      <ChatCard state={chat} {...retry} />
+      <DiaryCard state={diary} {...retry} />
+      <TrainingCard state={training} {...retry} />
     </Screen>
   )
 }
 
 const styles = StyleSheet.create({
   content: { gap: 20, paddingBottom: 32 },
-  nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8 },
+  nav: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 4, marginBottom: 8 },
   mascot: { width: 64, height: 64 },
   heroText: { flex: 1, gap: 2 },
