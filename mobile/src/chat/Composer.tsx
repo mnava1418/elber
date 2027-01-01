@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Keyboard, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text } from '../components'
-import { ClockIcon, SendIcon } from '../components/icons'
+import { AlertIcon, ClockIcon, PhoneIcon, SendIcon } from '../components/icons'
 import { brand, chatColors, fonts, shadows } from '../theme'
 import { composerHint, fmt } from './composer-hint'
 import { MAX_CHARS, WARN_CHARS, type ConnectionState } from './types'
@@ -14,6 +14,10 @@ interface Props {
   onStop: () => void
   /** Blocks sending even when connected, e.g. while a conversation loads. */
   locked?: boolean
+  /** Starts a voice call; without it there is no call button. */
+  onCall?: () => void
+  /** Why the last call couldn't start or ended. */
+  notice?: string | null
 }
 
 // Whether the keyboard is up: its height already covers the home indicator,
@@ -32,7 +36,7 @@ function useKeyboardShown() {
   return shown
 }
 
-export function Composer({ connection, responding, onSend, onStop, locked = false }: Props) {
+export function Composer({ connection, responding, onSend, onStop, locked = false, onCall, notice }: Props) {
   const [text, setText] = useState('')
   const [waitNotice, setWaitNotice] = useState(false)
   const insets = useSafeAreaInsets()
@@ -62,6 +66,16 @@ export function Composer({ connection, responding, onSend, onStop, locked = fals
 
   return (
     <View style={[styles.wrap, { paddingBottom: keyboardShown ? 10 : Math.max(insets.bottom, 12) }]}>
+      {notice && !(waitNotice && responding) && (
+        <View style={styles.toastRow} pointerEvents="none" accessibilityLiveRegion="polite">
+          <View style={styles.toast}>
+            <AlertIcon size={15} color={chatColors.warnText} />
+            <Text size={13.5} color={chatColors.warnText} style={styles.toastText}>
+              {notice}
+            </Text>
+          </View>
+        </View>
+      )}
       {waitNotice && responding && (
         <View style={styles.toastRow} pointerEvents="none" accessibilityLiveRegion="polite">
           <View style={styles.toast}>
@@ -88,6 +102,19 @@ export function Composer({ connection, responding, onSend, onStop, locked = fals
           aria-invalid={over}
           style={styles.input}
         />
+        {/* With a draft there's something to send, not to call about: the room goes to the text. */}
+        {onCall && !responding && !text && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Llamar a Elber"
+            accessibilityState={{ disabled }}
+            disabled={disabled}
+            onPress={onCall}
+            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+          >
+            <PhoneIcon size={20} color={brand.cyan} />
+          </Pressable>
+        )}
         {responding ? (
           <Pressable
             accessibilityRole="button"
@@ -146,6 +173,7 @@ const styles = StyleSheet.create({
     borderColor: chatColors.toastLine,
     backgroundColor: chatColors.toastBg,
   },
+  toastText: { flexShrink: 1 },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',

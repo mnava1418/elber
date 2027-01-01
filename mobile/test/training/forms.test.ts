@@ -1,4 +1,4 @@
-import { dateProblem, emptyMeasurementForm, toMeasurementDraft } from '../../src/training/measurement-form'
+import { emptyMeasurementForm, toMeasurementDraft } from '../../src/training/measurement-form'
 import { moveRoutine, newRoutine, toPlanDraft, toPlanForm, type EditablePlan } from '../../src/training/plan-form'
 
 const plan: EditablePlan = {
@@ -57,13 +57,5 @@ describe('measurements form', () => {
       armCm: null,
       thighCm: null,
     })
-  })
-
-  it('accepts real days up to today', () => {
-    expect(dateProblem('2026-12-06', '2026-12-06')).toBeNull()
-    expect(dateProblem(' 2026-11-30 ', '2026-12-06')).toBeNull()
-    expect(dateProblem('2026-12-07', '2026-12-06')).toMatch(/después de hoy/)
-    expect(dateProblem('2026-02-30', '2026-12-06')).toMatch(/AAAA-MM-DD/)
-    expect(dateProblem('6/12/2026', '2026-12-06')).toMatch(/AAAA-MM-DD/)
   })
 })

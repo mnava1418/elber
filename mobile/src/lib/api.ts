@@ -92,3 +92,8 @@ export const apiPutAuth = <T>(path: string, body: unknown) => request<T>('PUT', 
 export const apiPatchAuth = <T>(path: string, body: unknown) => request<T>('PATCH', path, { body, auth: true })
 
 export const apiDeleteAuth = (path: string) => request<void>('DELETE', path, { auth: true })
+
+// An audio answer. The web reads it as a Blob to play it; here its bytes go to
+// a file (see chat/call/speaker.ts).
+export const apiPostAuthAudio = async (path: string, body: unknown, signal?: AbortSignal) =>
+  (await send('POST', path, { body, auth: true, signal })).arrayBuffer()

@@ -55,6 +55,11 @@ export const LogoutIcon = icon(
   </>,
 )
 
+// Voice calls.
+export const PhoneIcon = icon(18, <Path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />)
+
+export const HangUpIcon = icon(20, <Path d="M3.5 14.5c4.7-4.6 12.3-4.6 17 0l-2 2.5-3.5-1.5v-2.6a11 11 0 0 0-6 0v2.6L5.5 17Z" />, 2)
+
 // A chevron pointing left: the back button of the sections' screens.
 export const BackIcon = icon(22, <Path d="m15 6-6 6 6 6" />, 2)
 

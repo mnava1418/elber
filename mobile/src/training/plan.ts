@@ -79,6 +79,14 @@ export function localToday(now = new Date()) {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
+// A day as the phone's calendar wants it: an instant of that day in the user's
+// time zone. Noon, so no clock change moves it to another day. localToday
+// turns the picked one back into a day.
+export function pickerDate(day: string) {
+  const [year = 0, month = 1, date = 1] = day.split('-').map(Number)
+  return new Date(year, month - 1, date, 12)
+}
+
 // The Monday of a day's week: weeks start on Monday, like the streak's.
 export function mondayOf(date: string) {
   const weekday = (new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7

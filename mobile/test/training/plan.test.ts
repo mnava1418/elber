@@ -1,5 +1,5 @@
 import { numberText, toNumber, toText } from '../../src/training/form'
-import { CALENDAR_WEEKS, calendarStartOf, daysBetween, longDay, mondayOf, plannedEndOf } from '../../src/training/plan'
+import { CALENDAR_WEEKS, calendarStartOf, daysBetween, localToday, longDay, mondayOf, pickerDate, plannedEndOf } from '../../src/training/plan'
 
 describe('training days', () => {
   it('finds the Monday of a week, which starts on Monday', () => {
@@ -16,6 +16,10 @@ describe('training days', () => {
   it('counts days and ends a plan on its last planned day', () => {
     expect(daysBetween('2026-11-30', '2026-12-05')).toBe(5)
     expect(plannedEndOf({ startedOn: '2026-11-30', durationWeeks: 4 })).toBe('2026-12-27')
+  })
+
+  it('gives the calendar a day and gets the same one back', () => {
+    for (const day of ['2026-01-01', '2026-04-05', '2026-12-31']) expect(localToday(pickerDate(day))).toBe(day)
   })
 
   it('writes a long day in Spanish', () => {

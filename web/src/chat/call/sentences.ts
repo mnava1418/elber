@@ -11,9 +11,14 @@ const MIN_PIECE = 40
 // or a line break (list items, headings).
 const BOUNDARY = /[.!?…]+["'”»)\]]*(?=\s)|\n/g
 
-/** Markdown, citations and links read aloud would be noise ("asterisco", "corchete uno"). */
+// Emojis, with the invisible characters that join or color them. Polly would
+// read their names ("cara sonriente"); they stay in the chat's text.
+const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}|\p{Emoji_Modifier}|\u200D|\uFE0F|\u20E3/gu
+
+/** Markdown, citations, emojis and links read aloud would be noise ("asterisco", "corchete uno"). */
 export function speakable(text: string): string {
   return text
+    .replace(EMOJI, '')
     .replace(/`([^`]*)`/g, '$1')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
@@ -24,6 +29,8 @@ export function speakable(text: string): string {
     .replace(/\s*\|\s*/g, ', ')
     .replace(/\*\*|__|~~|(?<!\w)[*_]|[*_](?!\w)/g, '')
     .replace(/\s+/g, ' ')
+    // What an emoji or a citation before the period leaves: "gusto !".
+    .replace(/ ([.,;:!?…])/g, '$1')
     .replace(/^[,\s]+|[,\s]+$/g, '')
 }
 
