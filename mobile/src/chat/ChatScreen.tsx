@@ -49,8 +49,7 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
     { onConversation },
   )
   useForegroundReconnect(connection, reconnectNow)
-  const call = useCall({ turns, connection, stop })
-  const inCall = call.phase !== 'off'
+  const call = useCall({ turns, connection, send: (text) => handleSend(text, true), stop })
 
   const [drawerOpen, setDrawerOpen] = useState(false)
   const openDrawer = useCallback(() => setDrawerOpen(true), [])
@@ -121,9 +120,9 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
     }
   }, [routeId, loadAttempt, reset, show, currentConversation, api, daily])
 
-  function handleSend(text: string) {
-    // In a call Elber writes its answers to be heard.
-    const result = send(text, { voice: inCall })
+  // Also what the user says during a call (`voice`): Elber then writes to be heard.
+  function handleSend(text: string, voice = call.phase !== 'off') {
+    const result = send(text, { voice })
     const id = currentConversation()
     if (result === 'sent' && id) touch(id)
     return result
@@ -272,17 +271,26 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
             />
           )}
 
-          {call.phase !== 'off' && <CallBar phase={call.phase} problem={call.problem} onInterrupt={call.interrupt} onHangUp={call.hangUp} />}
-          <Composer
-            connection={connection}
-            responding={responding}
-            onSend={handleSend}
-            // In a call, stopping the answer also stops the voice reading it.
-            onStop={inCall ? call.interrupt : stop}
-            locked={loadState !== 'idle'}
-            onCall={inCall ? undefined : call.start}
-            notice={inCall ? null : call.problem}
-          />
+          {call.phase !== 'off' ? (
+            <CallBar
+              phase={call.phase}
+              ready={call.ready}
+              heard={call.heard}
+              problem={call.problem}
+              onInterrupt={call.interrupt}
+              onHangUp={call.hangUp}
+            />
+          ) : (
+            <Composer
+              connection={connection}
+              responding={responding}
+              onSend={handleSend}
+              onStop={stop}
+              locked={loadState !== 'idle'}
+              onCall={() => void call.start()}
+              notice={call.problem}
+            />
+          )}
         </KeyboardAvoidingView>
       </SafeAreaView>
 

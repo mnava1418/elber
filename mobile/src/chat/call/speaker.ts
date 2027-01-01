@@ -9,17 +9,25 @@ interface Handlers {
   onIdle: () => void
   /** A piece couldn't be turned into audio (no AWS keys, server down…). */
   onError: () => void
+  /** The phone stopped the voice: headphones unplugged, another app's sound… */
+  onPaused: () => void
 }
+
+// How often the voice is checked, and how long without sound means it was
+// stopped from outside (starting on Bluetooth may take about a second).
+const CHECK_MS = 500
+const PAUSED_CHECKS = 4
 
 /**
  * How the phone plays a call: heard even with the iPhone's silent switch on
  * (the user asked to hear Elber), and pausing other apps' music meanwhile.
+ * Ready to record too, so the sound doesn't jump between modes every turn.
  */
 export const prepareAudio = () =>
   setAudioModeAsync({
     playsInSilentMode: true,
     interruptionMode: 'doNotMix',
-    allowsRecording: false,
+    allowsRecording: true,
     shouldPlayInBackground: false,
     shouldRouteThroughEarpiece: false,
   })
@@ -39,6 +47,10 @@ export class Speaker {
   // Keeps the audio session between sentences: without it iOS would hand the
   // sound back to the other apps in every pause.
   private readonly player = createAudioPlayer(null, { keepAudioSessionActive: true })
+  // The web synthesizes this 880 Hz tone (web/src/chat/call/chime.ts). It also
+  // keeps the session: when it ended, it would turn off the microphone it announces.
+  private readonly tone = createAudioPlayer(require('../../../assets/sounds/chime.wav'), { keepAudioSessionActive: true })
+  private toned = false
   private queue: Promise<File | null>[] = []
   private playing = false
   private closed = false
@@ -67,6 +79,21 @@ export class Speaker {
     if (!this.playing) void this.playNext()
   }
 
+  /** A short, soft tone when the microphone is on: in a call the user listens rather than looks. */
+  chime() {
+    if (this.closed) return
+    if (!this.toned) {
+      this.toned = true
+      this.tone.play()
+      return
+    }
+    // It stays at the end after playing: rewind first.
+    this.tone.seekTo(0).then(
+      () => !this.closed && this.tone.play(),
+      () => {},
+    )
+  }
+
   /** Silence now: drops what is playing and what was waiting. */
   clear() {
     if (this.closed) return
@@ -85,6 +112,7 @@ export class Speaker {
     this.clear()
     this.closed = true
     this.player.remove()
+    this.tone.remove()
   }
 
   private async playNext(): Promise<void> {
@@ -107,7 +135,16 @@ export class Speaker {
   private play(uri: string) {
     return new Promise<void>((resolve) => {
       let started = false
+      let still = 0
+      // Neither platform says that something else paused the player.
+      const check = setInterval(() => {
+        still = this.player.playing ? 0 : still + 1
+        if (still < PAUSED_CHECKS) return
+        still = 0
+        this.handlers.onPaused()
+      }, CHECK_MS)
       const finish = () => {
+        clearInterval(check)
         subscription.remove()
         this.finishPiece = null
         resolve()

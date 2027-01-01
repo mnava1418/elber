@@ -1,42 +1,50 @@
 import { useEffect, useState } from 'react'
 import { AccessibilityInfo, Animated, Pressable, StyleSheet, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Button, Text } from '../../components'
 import { HangUpIcon } from '../../components/icons'
 import { brand, chatColors } from '../../theme'
 import type { CallPhase } from './useCall'
 
 const STATUS: Record<Exclude<CallPhase, 'off'>, string> = {
-  waiting: 'Tu turno',
+  listening: 'Te escucho…',
   thinking: 'Pensando…',
   speaking: 'Hablando…',
 }
 
 interface Props {
   phase: Exclude<CallPhase, 'off'>
+  /** The microphone is on: while listening, talking before this is lost. */
+  ready: boolean
+  heard: string
   problem: string | null
   onInterrupt: () => void
   onHangUp: () => void
 }
 
-// The call, above the composer (web/src/chat/call/CallBar.tsx). The web's takes
-// the composer's place; here the user still types, until phase 14.
-export function CallBar({ phase, problem, onInterrupt, onHangUp }: Props) {
-  const detail = problem ?? (phase === 'waiting' ? 'Escríbele y te contesta hablando.' : null)
+// Takes the composer's place during a call (web/src/chat/call/CallBar.tsx).
+export function CallBar({ phase, ready, heard, problem, onInterrupt, onHangUp }: Props) {
+  const insets = useSafeAreaInsets()
+  const warming = phase === 'listening' && !ready
+  let detail: string | null = null
+  if (phase === 'listening') detail = heard || (warming ? 'Espera el tono para hablar.' : 'Habla cuando quieras.')
+  if (phase === 'thinking') detail = heard
+  if (problem) detail = problem
 
   return (
-    <View style={styles.bar}>
-      <Orb phase={phase} />
+    <View style={[styles.bar, { marginBottom: Math.max(insets.bottom, 12) }]}>
+      <Orb phase={phase} dim={warming} />
       <View style={styles.copy} accessibilityLiveRegion="polite">
         <Text font="display" size={15} color={chatColors.inkStrong}>
-          {STATUS[phase]}
+          {warming ? 'Un momento…' : STATUS[phase]}
         </Text>
-        {detail && (
-          <Text size={13} color={problem ? chatColors.warnText : chatColors.ink}>
+        {!!detail && (
+          <Text size={13} color={problem ? chatColors.warnText : chatColors.ink} numberOfLines={3} ellipsizeMode="head">
             {detail}
           </Text>
         )}
       </View>
-      {phase !== 'waiting' && <Button title="Interrumpir" variant="ghost" onPress={onInterrupt} style={styles.interrupt} />}
+      {phase !== 'listening' && <Button title="Interrumpir" variant="ghost" onPress={onInterrupt} style={styles.interrupt} />}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Colgar"
@@ -51,11 +59,11 @@ export function CallBar({ phase, problem, onInterrupt, onHangUp }: Props) {
 
 // Beats slowly while Elber thinks and fast while it talks (.call-orb). Still
 // when the user asked the system to reduce motion.
-function Orb({ phase }: { phase: Props['phase'] }) {
+function Orb({ phase, dim }: { phase: Props['phase']; dim: boolean }) {
   const [scale] = useState(() => new Animated.Value(1))
 
   useEffect(() => {
-    if (phase === 'waiting') return
+    if (phase === 'listening') return
     const duration = phase === 'speaking' ? 250 : 600
     const beat = Animated.loop(
       Animated.sequence([
@@ -76,7 +84,7 @@ function Orb({ phase }: { phase: Props['phase'] }) {
 
   return (
     <View style={styles.orb} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Animated.View style={[styles.orbCore, phase === 'thinking' && styles.orbThinking, { transform: [{ scale }] }]} />
+      <Animated.View style={[styles.orbCore, phase === 'thinking' && styles.orbThinking, dim && styles.orbDim, { transform: [{ scale }] }]} />
     </View>
   )
 }
@@ -103,5 +111,6 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ scale: 0.94 }] },
   orb: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
   orbCore: { width: 18, height: 18, borderRadius: 9, backgroundColor: brand.cyan },
+  orbDim: { opacity: 0.4 },
   orbThinking: { backgroundColor: brand.mint },
 })
