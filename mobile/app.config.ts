@@ -1,5 +1,7 @@
 import type { ExpoConfig } from 'expo/config'
 
+const MICROPHONE_TEXT = 'Elber usa el micrófono para escucharte mientras lo llamas.'
+
 // TS instead of app.json so later phases can read env vars here (e.g. the EAS
 // project id). The app's own variables are EXPO_PUBLIC_* and are validated in
 // src/config/env.ts, not here.
@@ -19,7 +21,8 @@ const config: ExpoConfig = {
   android: {
     package: 'tech.namart.elber',
     adaptiveIcon: {
-      backgroundColor: '#E6F4FE',
+      // Behind the background image, in case a launcher doesn't draw it.
+      backgroundColor: '#051820',
       foregroundImage: './assets/android-icon-foreground.png',
       backgroundImage: './assets/android-icon-background.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -44,11 +47,19 @@ const config: ExpoConfig = {
         locationFullAccuracyPermission: false,
       },
     ],
-    // Only to play Elber's voice with the app open: no microphone (phase 14
-    // asks for it) and no background playback, which the stores would question.
-    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
-    // Placeholder image until the real splash and icon (phase 15). The color is
-    // colors.bg, the dark end of the screens' gradient, so there's no flash.
+    // Calls: Elber's voice only with the app open. Background playback would
+    // ask for permissions the stores question. It doesn't record: the
+    // microphone is for the speech recognition, but both write its text.
+    ['expo-audio', { microphonePermission: MICROPHONE_TEXT, recordAudioAndroid: false, enableBackgroundPlayback: false }],
+    [
+      'expo-speech-recognition',
+      {
+        microphonePermission: MICROPHONE_TEXT,
+        speechRecognitionPermission: 'Elber convierte en texto lo que le dices en una llamada para poder contestarte.',
+      },
+    ],
+    // The logo's flames. The color is colors.bg, the dark end of the screens'
+    // gradient, so there's no flash when the app takes over.
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: '#051820' }],
   ],
   experiments: {

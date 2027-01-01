@@ -1,16 +1,18 @@
 import { router } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Text } from '../../components'
+import { Text, TIGHT_TEXT_SCALE, useTextScale } from '../../components'
 import { DumbbellIcon } from '../../components/icons'
 import { brand, chatColors } from '../../theme'
 import { restLabel, shortDate, type PlanCardData, type PlanExercise } from '../../training/plan'
 
 function ExerciseRow({ exercise }: { exercise: PlanExercise }) {
   const { name, sets, reps, weightLb, restSeconds, notes } = exercise
+  // With big text the numbers go under the name instead of squeezing it.
+  const stacked = useTextScale() > TIGHT_TEXT_SCALE
   return (
     <View>
-      <View style={styles.exercise}>
-        <Text size={14} color={chatColors.ink} style={styles.exerciseName}>
+      <View style={[styles.exercise, stacked && styles.stacked]}>
+        <Text size={14} color={chatColors.ink} style={!stacked && styles.exerciseName}>
           {name}
         </Text>
         <Text size={13} font="mono" color={chatColors.inkStrong}>
@@ -91,12 +93,13 @@ export function TrainingPlanCard({ plan }: { plan: PlanCardData }) {
 
 const styles = StyleSheet.create({
   card: { gap: 8, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: chatColors.line, backgroundColor: chatColors.glass },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  head: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   kicker: { letterSpacing: 0.6, flexShrink: 1 },
   badge: { marginLeft: 'auto', paddingVertical: 2, paddingHorizontal: 9, borderRadius: 999, borderWidth: 1, borderColor: brand.cyan, overflow: 'hidden' },
   routines: { gap: 12, marginTop: 6 },
   routine: { gap: 6, paddingTop: 10, borderTopWidth: 1, borderTopColor: chatColors.line },
   exercise: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
+  stacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 0 },
   exerciseName: { flex: 1 },
   notes: { marginTop: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: chatColors.line },
   link: { alignSelf: 'flex-end' },

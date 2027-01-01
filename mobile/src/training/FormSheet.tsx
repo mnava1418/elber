@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
-import { Button, Text } from '../components'
+import { Button, Text, TIGHT_TEXT_SCALE } from '../components'
 import { colors, gradients } from '../theme'
 
 interface Props {
@@ -24,11 +24,11 @@ export function FormSheet({ title, saveTitle, busy, onSave, onCancel, children }
         <View style={styles.root}>
           <SafeAreaView style={styles.flex} edges={['top', 'bottom']}>
             <View style={styles.head}>
-              <Button title="Cancelar" variant="ghost" disabled={busy} onPress={onCancel} />
-              <Text font="display" size={16} color={colors.textHeading} style={styles.title} numberOfLines={1} accessibilityRole="header">
+              <Button title="Cancelar" variant="ghost" disabled={busy} onPress={onCancel} maxTextScale={TIGHT_TEXT_SCALE} />
+              <Text font="display" size={16} color={colors.textHeading} style={styles.title} maxFontSizeMultiplier={TIGHT_TEXT_SCALE} numberOfLines={2} accessibilityRole="header">
                 {title}
               </Text>
-              <Button title={saveTitle} loading={busy} onPress={onSave} />
+              <Button title={saveTitle} loading={busy} onPress={onSave} maxTextScale={TIGHT_TEXT_SCALE} />
             </View>
             <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
               <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive">

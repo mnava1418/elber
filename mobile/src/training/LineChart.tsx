@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { StyleSheet, View, type GestureResponderEvent } from 'react-native'
 import Svg, { Circle, G, Line, Polyline, Text as SvgText } from 'react-native-svg'
-import { Text } from '../components'
+import { Text, TIGHT_TEXT_SCALE } from '../components'
 import { colors, fonts, shadows } from '../theme'
 import { axisLabel, CHART_HEIGHT, formatValue, layoutChart, nearest, PAD, type ChartPoint } from './chart-layout'
 
@@ -101,14 +101,14 @@ export function LineChart({ points, unit, name }: Props) {
             current.cy < TIP_ROOM ? { top: current.cy + 12 } : { bottom: CHART_HEIGHT - current.cy + 12 },
           ]}
         >
-          <Text size={12.5} color={colors.textMuted} numberOfLines={1}>
+          <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} size={12.5} color={colors.textMuted} numberOfLines={1}>
             {current.label}
           </Text>
-          <Text font="mono" size={14} color={colors.textHeading}>
+          <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} font="mono" size={14} color={colors.textHeading}>
             {formatValue(current.value)} {unit}
           </Text>
           {current.detail ? (
-            <Text size={12.5} color={colors.textMuted} numberOfLines={2}>
+            <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} size={12.5} color={colors.textMuted} numberOfLines={2}>
               {current.detail}
             </Text>
           ) : null}

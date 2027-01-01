@@ -2,7 +2,7 @@ import * as Clipboard from 'expo-clipboard'
 import type { Token, Tokens } from 'marked'
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Linking, Pressable, ScrollView, StyleSheet, Text as RNText, View } from 'react-native'
-import { Text } from '../components'
+import { MAX_TEXT_SCALE, Text, useTextScale } from '../components'
 import { CheckIcon, CopyIcon } from '../components/icons'
 import { brand, chatColors, colors, fonts } from '../theme'
 import { citeNumber, decodeEntities, parseMarkdown } from './markdown-parse'
@@ -145,18 +145,21 @@ function CodeBlock({ token }: { token: Tokens.Code }) {
         </Pressable>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.codeScroll}>
-        <RNText style={styles.codeText}>{token.text}</RNText>
+        <RNText style={styles.codeText} maxFontSizeMultiplier={MAX_TEXT_SCALE}>{token.text}</RNText>
       </ScrollView>
     </View>
   )
 }
 
+const CELL_HEIGHT = 40
 const ALIGN = { left: 'flex-start', center: 'center', right: 'flex-end' } as const
 
 // A table is laid out by columns, each as wide as its widest cell. Cells keep
 // to one line, like the web's (white-space: nowrap), so rows line up across
 // columns, and the table scrolls sideways when it doesn't fit.
 function Table({ token, ctx }: { token: Tokens.Table; ctx: Ctx }) {
+  // The same height in every column, so the rows line up.
+  const height = CELL_HEIGHT * useTextScale()
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.table} contentContainerStyle={styles.tableRow}>
       {token.header.map((head, c) => {
@@ -164,13 +167,13 @@ function Table({ token, ctx }: { token: Tokens.Table; ctx: Ctx }) {
         const alignItems = align ? ALIGN[align] : 'flex-start'
         return (
           <View key={c} style={styles.column}>
-            <View style={[styles.cell, styles.headCell, { alignItems }]}>
+            <View style={[styles.cell, styles.headCell, { alignItems, height }]}>
               <Text font="semibold" size={12} numberOfLines={1} style={styles.headText}>
                 {inline(head.tokens, ctx)}
               </Text>
             </View>
             {token.rows.map((row, r) => (
-              <View key={r} style={[styles.cell, styles.bodyCell, { alignItems }]}>
+              <View key={r} style={[styles.cell, styles.bodyCell, { alignItems, height }]}>
                 <Text size={14} numberOfLines={1} color={c === 0 ? chatColors.inkStrong : chatColors.ink} style={styles.cellText}>
                   {inline(row[c]?.tokens, ctx)}
                 </Text>
@@ -293,7 +296,7 @@ const styles = StyleSheet.create({
   heading: { marginTop: 8, letterSpacing: -0.2 },
   list: { gap: 6 },
   item: { flexDirection: 'row' },
-  marker: { width: 22, lineHeight: LINE },
+  marker: { minWidth: 22, paddingRight: 4, lineHeight: LINE },
   markerNumber: { fontFamily: fonts.medium, fontSize: 14.5 },
   itemBody: { flex: 1 },
   quote: { paddingLeft: 14, borderLeftWidth: 2, borderLeftColor: chatColors.quoteLine },
@@ -310,7 +313,7 @@ const styles = StyleSheet.create({
     borderBottomColor: chatColors.codeBarLine,
     backgroundColor: chatColors.codeBarBg,
   },
-  codeCopy: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingHorizontal: 10, borderRadius: 8 },
+  codeCopy: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 30, paddingHorizontal: 10, borderRadius: 8 },
   pressedBg: { backgroundColor: chatColors.pressedBg },
   codeScroll: { paddingVertical: 14, paddingHorizontal: 16 },
   codeText: { fontFamily: fonts.mono, fontSize: 13, lineHeight: 21, color: brand.mint },
@@ -318,7 +321,7 @@ const styles = StyleSheet.create({
   // Like the web's width: 100%, narrow tables still fill the answer.
   tableRow: { flexDirection: 'row', flexGrow: 1 },
   column: { flexGrow: 1 },
-  cell: { height: 40, justifyContent: 'center', paddingHorizontal: 14 },
+  cell: { justifyContent: 'center', paddingHorizontal: 14 },
   headCell: { backgroundColor: chatColors.tableHeadBg },
   headText: { letterSpacing: 0.6, textTransform: 'uppercase', lineHeight: 18 },
   bodyCell: { borderTopWidth: 1, borderTopColor: chatColors.codeBarLine },

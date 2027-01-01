@@ -5,6 +5,12 @@ import { colors } from '../theme'
 
 // The pieces every Inicio card shares (.dash-card, .dash-label...).
 
+// How a card that failed loads again.
+export interface RetryProps {
+  onRetry: () => void
+  retrying: boolean
+}
+
 export function DashCard({ children }: { children: ReactNode }) {
   return <Card style={styles.card}>{children}</Card>
 }
@@ -30,14 +36,6 @@ export function DashTitle({ children }: { children: ReactNode }) {
 
 export function DashText({ children }: { children: ReactNode }) {
   return <Text size={15}>{children}</Text>
-}
-
-export function DashError({ message }: { message: string }) {
-  return (
-    <Text size={15} color={colors.diary} accessibilityRole="alert">
-      {message}
-    </Text>
-  )
 }
 
 // What a card shows while it loads: a title, a line and a block.

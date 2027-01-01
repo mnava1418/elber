@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Keyboard, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Text } from '../components'
+import { MAX_TEXT_SCALE, Text } from '../components'
 import { AlertIcon, ClockIcon, PhoneIcon, SendIcon } from '../components/icons'
 import { brand, chatColors, fonts, shadows } from '../theme'
 import { composerHint, fmt } from './composer-hint'
@@ -14,6 +14,8 @@ interface Props {
   onStop: () => void
   /** Blocks sending even when connected, e.g. while a conversation loads. */
   locked?: boolean
+  /** The conversation is on its way: why it is locked. */
+  loading?: boolean
   /** Starts a voice call; without it there is no call button. */
   onCall?: () => void
   /** Why the last call couldn't start or ended. */
@@ -36,7 +38,7 @@ function useKeyboardShown() {
   return shown
 }
 
-export function Composer({ connection, responding, onSend, onStop, locked = false, onCall, notice }: Props) {
+export function Composer({ connection, responding, onSend, onStop, locked = false, loading = false, onCall, notice }: Props) {
   const [text, setText] = useState('')
   const [waitNotice, setWaitNotice] = useState(false)
   const insets = useSafeAreaInsets()
@@ -93,13 +95,14 @@ export function Composer({ connection, responding, onSend, onStop, locked = fals
           onChangeText={setText}
           editable={!disabled}
           multiline
-          placeholder={locked ? 'Cargando conversación…' : disabled ? 'Esperando conexión…' : 'Escríbele a Elber…'}
+          placeholder={loading ? 'Cargando conversación…' : connection !== 'open' ? 'Esperando conexión…' : 'Escríbele a Elber…'}
           placeholderTextColor={chatColors.muted}
           selectionColor={brand.cyan}
           // The app is always dark, so its keyboard is too (iOS only; Android's follows the keyboard app).
           keyboardAppearance="dark"
           accessibilityLabel="Mensaje para Elber"
           aria-invalid={over}
+          maxFontSizeMultiplier={MAX_TEXT_SCALE}
           style={styles.input}
         />
         {/* With a draft there's something to send, not to call about: the room goes to the text. */}

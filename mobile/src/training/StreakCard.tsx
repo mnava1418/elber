@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Text } from '../components'
+import { Text, TIGHT_TEXT_SCALE } from '../components'
 import { colors } from '../theme'
 import type { TrainingSession, TrainingSummary } from './api'
 import { Kicker, Muted, TrCard } from './pieces'
@@ -44,7 +44,7 @@ export function StreakCard({ streak, sessions, calendarStart, today, selected, o
       <View style={styles.calendar} accessibilityLabel={`Últimas ${CALENDAR_WEEKS} semanas`}>
         {WEEKDAYS.map((d, i) => (
           <View key={`w${i}`} style={styles.cell} importantForAccessibility="no-hide-descendants">
-            <Text size={11.5} color={colors.textMuted} style={styles.center}>
+            <Text size={11.5} color={colors.textMuted} maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={styles.center}>
               {d}
             </Text>
           </View>
@@ -63,7 +63,7 @@ export function StreakCard({ streak, sessions, calendarStart, today, selected, o
                 onPress={() => onSelect(date)}
                 style={[styles.day, session && styles.on, date === today && styles.today, isSelected && styles.selected, future && styles.future]}
               >
-                <Text font={session ? 'semibold' : 'regular'} size={13} color={session ? colors.onBrand : colors.text}>
+                <Text font={session ? 'semibold' : 'regular'} size={13} color={session ? colors.onBrand : colors.text} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>
                   {Number(date.slice(8))}
                 </Text>
               </Pressable>
@@ -77,7 +77,7 @@ export function StreakCard({ streak, sessions, calendarStart, today, selected, o
 }
 
 const styles = StyleSheet.create({
-  weeks: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+  weeks: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 6 },
   big: { lineHeight: 48 },
   calendar: { flexDirection: 'row', flexWrap: 'wrap', alignSelf: 'stretch', marginHorizontal: -3, marginVertical: 4 },
   // Seven to a row; the padding is the gap between days.

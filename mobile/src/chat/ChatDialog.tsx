@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Image, KeyboardAvoidingView, Modal, Pressable, StyleSheet, View } from 'react-native'
-import { Button, Text } from '../components'
+import { Button, Text, TIGHT_TEXT_SCALE } from '../components'
 import { chatColors, colors, shadows } from '../theme'
 
 type ChatDialogProps = {
@@ -17,6 +17,9 @@ type ChatDialogProps = {
   mascot?: boolean
 }
 
+// A dialog doesn't scroll: bigger than this, its text could push the buttons off the screen.
+const DIALOG_TEXT_SCALE = 1.5
+
 // The chat's dialogs (.chat-dialog): an invalid session (one way out), or a
 // question like deleting a conversation (cancel and confirm).
 export default function ChatDialog({ title, text, action, cancel, error, children, mascot = true }: ChatDialogProps) {
@@ -24,14 +27,14 @@ export default function ChatDialog({ title, text, action, cancel, error, childre
   return (
     <Modal transparent animationType="fade" statusBarTranslucent onRequestClose={dismiss}>
       <KeyboardAvoidingView style={styles.backdrop} behavior="padding">
-        {cancel && <Pressable style={StyleSheet.absoluteFill} onPress={cancel.onPress} accessibilityLabel={cancel.title} />}
+        {cancel && <Pressable style={StyleSheet.absoluteFill} onPress={cancel.onPress} accessible={false} />}
         <View style={[styles.dialog, !mascot && styles.plain]} accessibilityRole="alert" accessibilityViewIsModal>
           {mascot && <Image source={require('../../assets/images/elber_surprise.webp')} style={styles.mascot} resizeMode="contain" />}
-          <Text font="display" size={22} color={colors.textHeading} style={styles.center} accessibilityRole="header">
+          <Text font="display" size={22} color={colors.textHeading} maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={styles.center} accessibilityRole="header">
             {title}
           </Text>
           {text ? (
-            <Text size={15} style={styles.center}>
+            <Text size={15} maxFontSizeMultiplier={DIALOG_TEXT_SCALE} style={styles.center}>
               {text}
             </Text>
           ) : null}
@@ -42,14 +45,15 @@ export default function ChatDialog({ title, text, action, cancel, error, childre
             </Text>
           ) : null}
           <View style={styles.actions}>
-            {cancel && <Button title={cancel.title} variant="ghost" size="lg" onPress={cancel.onPress} style={styles.flex} />}
+            {cancel && <Button title={cancel.title} variant="ghost" size="lg" onPress={cancel.onPress} maxTextScale={TIGHT_TEXT_SCALE} style={styles.button} />}
             <Button
               title={action.title}
               size="lg"
               loading={action.loading}
               disabled={action.disabled}
               onPress={action.onPress}
-              style={styles.flex}
+              maxTextScale={TIGHT_TEXT_SCALE}
+              style={styles.button}
             />
           </View>
         </View>
@@ -76,6 +80,7 @@ const styles = StyleSheet.create({
   plain: { paddingTop: 28, gap: 14 },
   mascot: { position: 'absolute', top: -54, width: 104, height: 104, alignSelf: 'center' },
   center: { textAlign: 'center' },
-  flex: { flex: 1 },
-  actions: { flexDirection: 'row', gap: 10, marginTop: 16 },
+  // Side by side, or one under the other when big text doesn't fit.
+  button: { flexGrow: 1 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 },
 })

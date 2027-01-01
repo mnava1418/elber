@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { RefreshControl, StyleSheet } from 'react-native'
-import { Screen, Text } from '../../components'
+import { LoadError, Screen } from '../../components'
 import SectionHeader from '../../components/SectionHeader'
 import { useReloadOnReturn } from '../../inicio/useReloadOnReturn'
 import { colors } from '../../theme'
@@ -25,6 +25,11 @@ export default function Training() {
   const markLoaded = useReloadOnReturn(reload)
   // The day the day card shows; null is today, whichever day that is.
   const [picked, setPicked] = useState<string | null>(null)
+
+  const refreshAll = () => {
+    markLoaded()
+    void refresh()
+  }
 
   const content = () => {
     if (!loaded) return error ? null : <Muted>Cargando…</Muted>
@@ -98,10 +103,7 @@ export default function Training() {
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
-          onRefresh={() => {
-            markLoaded()
-            void refresh()
-          }}
+          onRefresh={refreshAll}
           tintColor={colors.accent}
           colors={[colors.accent]}
           progressBackgroundColor={colors.surface}
@@ -109,11 +111,7 @@ export default function Training() {
       }
     >
       <SectionHeader title="Entrenamiento" />
-      {error && (
-        <Text size={15} color={colors.diary} accessibilityRole="alert">
-          {error}
-        </Text>
-      )}
+      {error && <LoadError message={error} onRetry={refreshAll} retrying={refreshing} />}
       {content()}
     </Screen>
   )

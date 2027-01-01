@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
   nav: { height: NAV_HEIGHT, justifyContent: 'center', paddingHorizontal: 8 },
   hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, paddingHorizontal: 8, paddingBottom: NAV_HEIGHT },
   mascot: { width: 180, height: 180 },
-  title: { flexDirection: 'row', alignItems: 'center' },
+  title: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' },
   center: { textAlign: 'center' },
   stretch: { alignSelf: 'stretch', marginTop: 8 },
 })

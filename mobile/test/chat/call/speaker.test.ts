@@ -4,6 +4,8 @@ const mockPlayer = {
   play: jest.fn(),
   pause: jest.fn(),
   remove: jest.fn(),
+  playing: true,
+  seekTo: jest.fn(() => Promise.resolve()),
   addListener: (_: string, fn: (status: object) => void) => {
     mockListeners.add(fn)
     return { remove: () => mockListeners.delete(fn) }
@@ -43,9 +45,13 @@ const emit = async (status: object) => {
 const nowPlaying = () => mockFiles.get(mockPlayer.replace.mock.lastCall?.[0].uri)?.[0]
 const audio = (n: number) => new Uint8Array([n]).buffer
 
+// Closed after each test: a voice left playing keeps its timer alive.
+let open: Speaker | null = null
 function setup() {
-  const handlers = { onStart: jest.fn(), onIdle: jest.fn(), onError: jest.fn() }
-  return { handlers, speaker: new Speaker(handlers) }
+  const handlers = { onStart: jest.fn(), onIdle: jest.fn(), onError: jest.fn(), onPaused: jest.fn() }
+  const speaker = new Speaker(handlers)
+  open = speaker
+  return { handlers, speaker }
 }
 
 describe('Speaker', () => {
@@ -55,6 +61,8 @@ describe('Speaker', () => {
     mockFiles.clear()
     mockPost.mockReset()
   })
+
+  afterEach(() => open?.close())
 
   it('plays the pieces in order even if the second arrives first', async () => {
     let first: (data: ArrayBuffer) => void = () => {}
@@ -110,12 +118,30 @@ describe('Speaker', () => {
     expect(nowPlaying()).toBe(3)
   })
 
+  it('notices when the phone stops the voice from outside', async () => {
+    jest.useFakeTimers()
+    mockPost.mockResolvedValueOnce(audio(1))
+    const { speaker, handlers } = setup()
+    speaker.say('uno')
+    await flush()
+    jest.advanceTimersByTime(5000)
+    expect(handlers.onPaused).not.toHaveBeenCalled()
+    mockPlayer.playing = false
+    jest.advanceTimersByTime(2000)
+    expect(handlers.onPaused).toHaveBeenCalledTimes(1)
+    mockPlayer.playing = true
+    speaker.close()
+    expect(jest.getTimerCount()).toBe(0)
+    jest.useRealTimers()
+  })
+
   it('releases the player once when closed and says nothing more', async () => {
     const { speaker } = setup()
     speaker.close()
     speaker.close()
     speaker.say('uno')
-    expect(mockPlayer.remove).toHaveBeenCalledTimes(1)
+    // The voice's player and the tone's.
+    expect(mockPlayer.remove).toHaveBeenCalledTimes(2)
     expect(mockPost).not.toHaveBeenCalled()
   })
 })

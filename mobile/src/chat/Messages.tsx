@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard'
-import { useEffect, useState, type ComponentType } from 'react'
+import { memo, useEffect, useState, type ComponentType } from 'react'
 import { AccessibilityInfo, Animated, Easing, Image, Linking, Pressable, StyleSheet, View } from 'react-native'
-import { Text } from '../components'
+import { Text, TIGHT_TEXT_SCALE } from '../components'
 import {
   AlertIcon,
   BookmarkIcon,
@@ -79,12 +79,14 @@ function useCopy() {
   return { copied, copy }
 }
 
-export function UserMessage({ turn }: { turn: UserTurn }) {
+// Memoized, like Elber's: while an answer is written, only that message draws again.
+export const UserMessage = memo(function UserMessage({ turn }: { turn: UserTurn }) {
   const { copied, copy } = useCopy()
   return (
     <View style={styles.userRow}>
       <Pressable
         onLongPress={() => copy(turn.text)}
+        accessibilityLabel={`Tú: ${turn.text}`}
         accessibilityHint="Mantén presionado para copiar"
         style={({ pressed }) => [styles.userBubble, pressed && styles.pressed]}
       >
@@ -99,7 +101,7 @@ export function UserMessage({ turn }: { turn: UserTurn }) {
       )}
     </View>
   )
-}
+})
 
 // A ring that turns while a tool runs (.step-spinner). Still when the user
 // asked the system to reduce motion.
@@ -167,7 +169,7 @@ function Sources({ sources }: { sources: Source[] }) {
             style={({ pressed }) => [styles.source, pressed && styles.sourcePressed]}
           >
             <View style={styles.sourceN}>
-              <Text font="mono" size={11.5} color={brand.cyan}>
+              <Text font="mono" size={11.5} color={brand.cyan} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>
                 {s.n}
               </Text>
             </View>
@@ -189,10 +191,11 @@ function Sources({ sources }: { sources: Source[] }) {
 interface ElberMessageProps {
   turn: ElberTurn
   canRetry: boolean
+  /** Must be stable, or every message draws again with each piece of an answer. */
   onRetry: (id: string) => void
 }
 
-export function ElberMessage({ turn, canRetry, onRetry }: ElberMessageProps) {
+export const ElberMessage = memo(function ElberMessage({ turn, canRetry, onRetry }: ElberMessageProps) {
   const [showSteps, setShowSteps] = useState(false)
   const { copied, copy } = useCopy()
   const { status, steps, text, sources, widgets } = turn
@@ -245,7 +248,9 @@ export function ElberMessage({ turn, canRetry, onRetry }: ElberMessageProps) {
       {widgets.length > 0 && <Widgets widgets={widgets} />}
 
       {text ? (
-        <Pressable onLongPress={() => copy(text)} accessibilityHint="Mantén presionado para copiar la respuesta">
+        // Not one accessible element: screen readers then reach its paragraphs,
+        // links and code. They copy it with the button below.
+        <Pressable onLongPress={() => copy(text)} accessible={false}>
           <Markdown text={text} sources={sources} state={status === 'streaming' ? 'streaming' : status === 'stopped' ? 'stopped' : undefined} />
         </Pressable>
       ) : null}
@@ -316,7 +321,7 @@ export function ElberMessage({ turn, canRetry, onRetry }: ElberMessageProps) {
       )}
     </View>
   )
-}
+})
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -407,7 +412,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    height: 32,
+    minHeight: 32,
     paddingHorizontal: 10,
     borderRadius: 8,
     borderWidth: 1,
@@ -428,7 +433,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    height: 36,
+    minHeight: 36,
     paddingHorizontal: 12,
     borderRadius: 10,
     borderWidth: 1,
