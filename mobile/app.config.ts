@@ -17,6 +17,10 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: 'tech.namart.elber',
     supportsTablet: false,
+    infoPlist: {
+      // Only HTTPS: without this, App Store Connect asks on every build.
+      ITSAppUsesNonExemptEncryption: false,
+    },
   },
   android: {
     package: 'tech.namart.elber',
@@ -45,6 +49,8 @@ const config: ExpoConfig = {
         locationAlwaysPermission: false,
         motionUsagePermission: false,
         locationFullAccuracyPermission: false,
+        // iOS asks for the approximate location from the start: the weather needs no more.
+        isIosReducedAccuracyByDefault: true,
       },
     ],
     // Calls: Elber's voice only with the app open. Background playback would
