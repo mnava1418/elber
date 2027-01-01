@@ -100,6 +100,7 @@ Vitest, in `backEnd/test/`, mirroring `src/`. External dependencies (Firebase, G
 - On a physical phone `localhost` is the phone: point `EXPO_PUBLIC_API_URL` at the Mac's LAN IP or at production.
 - The open conversation is the chat route's `id` search param (`/chat?id=…`), the mobile version of the web's URL: switching conversations (the history drawer, `ChatScreen.tsx`) only changes the param, so the screen and its socket stay.
 - Answers' Markdown is drawn with native views from `marked`'s lexer (`src/chat/Markdown.tsx`, parsing in `markdown-parse.ts`), not react-markdown, which needs the DOM. `marked` is ESM-only, so Jest maps it to its UMD build (`jest.moduleNameMapper` in `package.json`).
+- Calls (`src/chat/call/`) so far only talk: during a call the user types, the messages go with `voice: true`, and `Speaker` plays Polly's audio through temporary files (expo-file-system + expo-audio). The microphone comes in phase 14, and until then `expo-audio` is configured without its permission.
 - UI text in Spanish, colors only from `src/theme/`.
 
 ## Working style

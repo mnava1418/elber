@@ -8,6 +8,8 @@ import { useAuth } from '../context/AuthContext'
 import { ApiError } from '../lib/api'
 import { signOutUser } from '../services/auth.service'
 import { brand, chatColors, colors, gradients } from '../theme'
+import { CallBar } from './call/CallBar'
+import { useCall } from './call/useCall'
 import ChatDialog from './ChatDialog'
 import ChatHeader from './ChatHeader'
 import { Composer } from './Composer'
@@ -47,6 +49,8 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
     { onConversation },
   )
   useForegroundReconnect(connection, reconnectNow)
+  const call = useCall({ turns, connection, stop })
+  const inCall = call.phase !== 'off'
 
   const [drawerOpen, setDrawerOpen] = useState(false)
   const openDrawer = useCallback(() => setDrawerOpen(true), [])
@@ -118,7 +122,8 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
   }, [routeId, loadAttempt, reset, show, currentConversation, api, daily])
 
   function handleSend(text: string) {
-    const result = send(text)
+    // In a call Elber writes its answers to be heard.
+    const result = send(text, { voice: inCall })
     const id = currentConversation()
     if (result === 'sent' && id) touch(id)
     return result
@@ -126,6 +131,8 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
 
   // In the diary, back to today.
   function handleNew() {
+    // The call is about the conversation on screen: changing it hangs up.
+    call.hangUp()
     // Already without an id while the first message creates one: the
     // route doesn't change, so reset here.
     reset()
@@ -134,6 +141,7 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
   }
 
   function handleSelect(id: string) {
+    if (id !== routeId) call.hangUp()
     router.setParams({ id })
     setDrawerOpen(false)
   }
@@ -264,7 +272,17 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
             />
           )}
 
-          <Composer connection={connection} responding={responding} onSend={handleSend} onStop={stop} locked={loadState !== 'idle'} />
+          {call.phase !== 'off' && <CallBar phase={call.phase} problem={call.problem} onInterrupt={call.interrupt} onHangUp={call.hangUp} />}
+          <Composer
+            connection={connection}
+            responding={responding}
+            onSend={handleSend}
+            // In a call, stopping the answer also stops the voice reading it.
+            onStop={inCall ? call.interrupt : stop}
+            locked={loadState !== 'idle'}
+            onCall={inCall ? undefined : call.start}
+            notice={inCall ? null : call.problem}
+          />
         </KeyboardAvoidingView>
       </SafeAreaView>
 

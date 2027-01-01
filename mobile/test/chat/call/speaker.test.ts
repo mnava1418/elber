@@ -1,0 +1,121 @@
+const mockListeners = new Set<(status: object) => void>()
+const mockPlayer = {
+  replace: jest.fn(),
+  play: jest.fn(),
+  pause: jest.fn(),
+  remove: jest.fn(),
+  addListener: (_: string, fn: (status: object) => void) => {
+    mockListeners.add(fn)
+    return { remove: () => mockListeners.delete(fn) }
+  },
+}
+const mockFiles = new Map<string, number[]>()
+jest.mock('expo-audio', () => ({ createAudioPlayer: () => mockPlayer, setAudioModeAsync: jest.fn() }))
+jest.mock('expo-file-system', () => ({
+  Paths: { cache: 'cache' },
+  File: class {
+    uri: string
+    constructor(dir: string, name: string) {
+      this.uri = `${dir}/${name}`
+    }
+    create() {}
+    async write(bytes: Uint8Array) {
+      mockFiles.set(this.uri, [...bytes])
+    }
+    delete() {
+      mockFiles.delete(this.uri)
+    }
+  },
+}))
+const mockPost = jest.fn()
+jest.mock('../../../src/lib/api', () => ({ apiPostAuthAudio: (...args: unknown[]) => mockPost(...args) }))
+
+import { Speaker } from '../../../src/chat/call/speaker'
+
+const flush = async () => {
+  for (let i = 0; i < 20; i++) await Promise.resolve()
+}
+const emit = async (status: object) => {
+  for (const fn of [...mockListeners]) fn(status)
+  await flush()
+}
+// What the player was last told to play, as the byte its piece was made with.
+const nowPlaying = () => mockFiles.get(mockPlayer.replace.mock.lastCall?.[0].uri)?.[0]
+const audio = (n: number) => new Uint8Array([n]).buffer
+
+function setup() {
+  const handlers = { onStart: jest.fn(), onIdle: jest.fn(), onError: jest.fn() }
+  return { handlers, speaker: new Speaker(handlers) }
+}
+
+describe('Speaker', () => {
+  beforeEach(() => {
+    jest.clearAllMocks()
+    mockListeners.clear()
+    mockFiles.clear()
+    mockPost.mockReset()
+  })
+
+  it('plays the pieces in order even if the second arrives first', async () => {
+    let first: (data: ArrayBuffer) => void = () => {}
+    mockPost.mockReturnValueOnce(new Promise((r) => (first = r))).mockResolvedValueOnce(audio(2))
+    const { speaker, handlers } = setup()
+    speaker.say('uno')
+    speaker.say('dos')
+    await flush()
+    expect(mockPlayer.play).not.toHaveBeenCalled()
+
+    first(audio(1))
+    await flush()
+    expect(nowPlaying()).toBe(1)
+    await emit({ playing: true })
+    expect(handlers.onStart).toHaveBeenCalledTimes(1)
+
+    await emit({ playing: false, didJustFinish: true })
+    expect(nowPlaying()).toBe(2)
+    expect(handlers.onIdle).not.toHaveBeenCalled()
+
+    await emit({ playing: false, didJustFinish: true })
+    expect(handlers.onIdle).toHaveBeenCalledTimes(1)
+    expect(speaker.busy).toBe(false)
+    expect(mockFiles.size).toBe(0)
+  })
+
+  it('reports a piece without audio and goes on with the next', async () => {
+    mockPost.mockRejectedValueOnce(new Error('503')).mockResolvedValueOnce(audio(2))
+    const { speaker, handlers } = setup()
+    speaker.say('uno')
+    speaker.say('dos')
+    await flush()
+    expect(handlers.onError).toHaveBeenCalledTimes(1)
+    expect(nowPlaying()).toBe(2)
+  })
+
+  it('goes silent when cleared, drops the files and can talk again', async () => {
+    mockPost.mockImplementation(async () => audio(mockPost.mock.calls.length))
+    const { speaker, handlers } = setup()
+    speaker.say('uno')
+    speaker.say('dos')
+    await flush()
+    speaker.clear()
+    await flush()
+    expect(mockPlayer.pause).toHaveBeenCalled()
+    expect(mockPost.mock.calls[0]?.[2].aborted).toBe(true)
+    expect(mockPlayer.play).toHaveBeenCalledTimes(1)
+    expect(mockFiles.size).toBe(0)
+    expect(handlers.onIdle).not.toHaveBeenCalled()
+
+    speaker.say('tres')
+    await flush()
+    expect(nowPlaying()).toBe(3)
+  })
+
+  it('releases the player once when closed and says nothing more', async () => {
+    const { speaker } = setup()
+    speaker.close()
+    speaker.close()
+    speaker.say('uno')
+    expect(mockPlayer.remove).toHaveBeenCalledTimes(1)
+    expect(mockPost).not.toHaveBeenCalled()
+  })
+})

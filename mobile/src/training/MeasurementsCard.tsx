@@ -4,8 +4,9 @@ import { Button, Text, TextField } from '../components'
 import { TrashIcon } from '../components/icons'
 import { brand, chatColors, colors } from '../theme'
 import type { BodyMeasurement, MeasurementDraft } from './api'
+import { DateField } from './DateField'
 import { FormSheet } from './FormSheet'
-import { dateProblem, emptyMeasurementForm, toMeasurementDraft, type MeasurementForm } from './measurement-form'
+import { emptyMeasurementForm, toMeasurementDraft, type MeasurementForm } from './measurement-form'
 import { MEASURES } from './measures'
 import { Actions, Kicker, Muted, TrCard } from './pieces'
 import { shortDate } from './plan'
@@ -31,14 +32,10 @@ const valuesOf = (m: BodyMeasurement) =>
 // (web/src/training/MeasurementsCard.tsx).
 export function MeasurementsCard({ measurements, due, today, busy, onAdd, onDelete }: Props) {
   const [form, setForm] = useState<MeasurementForm | null>(null)
-  const [dateError, setDateError] = useState<string | null>(null)
   const last = measurements.at(-1) ?? null
 
   const save = async () => {
     if (!form) return
-    const problem = dateProblem(form.date, today)
-    setDateError(problem)
-    if (problem) return
     if (await onAdd(toMeasurementDraft(form))) setForm(null)
   }
 
@@ -65,10 +62,7 @@ export function MeasurementsCard({ measurements, due, today, busy, onAdd, onDele
           title="Agregar medidas"
           variant={due ? 'primary' : 'ghost'}
           disabled={busy}
-          onPress={() => {
-            setDateError(null)
-            setForm(emptyMeasurementForm(today))
-          }}
+          onPress={() => setForm(emptyMeasurementForm(today))}
         />
       </Actions>
 
@@ -95,15 +89,7 @@ export function MeasurementsCard({ measurements, due, today, busy, onAdd, onDele
 
       {form && (
         <FormSheet title="Agregar medidas" saveTitle="Guardar" busy={busy} onSave={() => void save()} onCancel={() => setForm(null)}>
-          <TextField
-            label="Fecha (AAAA-MM-DD)"
-            keyboardType="numbers-and-punctuation"
-            autoCorrect={false}
-            maxLength={10}
-            value={form.date}
-            error={dateError ?? undefined}
-            onChangeText={(date) => setForm({ ...form, date })}
-          />
+          <DateField label="Fecha" value={form.date} max={today} onChange={(date) => setForm({ ...form, date })} />
           {MEASURES.map(({ key, label, unit }) => (
             <TextField
               key={key}

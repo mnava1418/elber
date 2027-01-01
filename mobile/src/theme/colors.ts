@@ -89,6 +89,9 @@ export const chatColors = {
   toastLine: 'rgba(255, 139, 36, 0.35)',
   dialogBackdrop: 'rgba(3, 14, 19, 0.75)',
   dialogBg: '#0e3442',
+  // The call bar (.call).
+  callLine: 'rgba(55, 214, 208, 0.4)',
+  hangUpIcon: '#ffffff',
   // Markdown (.md in Chat.css).
   inkStopped: '#8fbdb8',
   inlineCode: '#ffcf9e',

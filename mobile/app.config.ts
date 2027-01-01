@@ -44,6 +44,9 @@ const config: ExpoConfig = {
         locationFullAccuracyPermission: false,
       },
     ],
+    // Only to play Elber's voice with the app open: no microphone (phase 14
+    // asks for it) and no background playback, which the stores would question.
+    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
     // Placeholder image until the real splash and icon (phase 15). The color is
     // colors.bg, the dark end of the screens' gradient, so there's no flash.
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 160, backgroundColor: '#051820' }],
