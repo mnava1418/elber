@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import createMemorySkills from '../../../../../src/modules/chat/skills/memory/index.js'
+
+// The real one exits without a .env, as in CI.
+vi.mock('../../../../../src/config/env.js', () => ({
+    default: {OBSIDIAN_VAULT_PATH: '/vault', MEMORY_OWNER_UID: 'owner'},
+}))
 
 describe('createMemorySkills', () => {
     const {skill, profile} = createMemorySkills()
