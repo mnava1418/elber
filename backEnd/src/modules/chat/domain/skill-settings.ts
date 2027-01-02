@@ -23,6 +23,13 @@ export const skillsOf = (uid: string, skills: Skill[], disabled: string[]): User
     }
 }
 
+// The skills of a section as a user has them now. It only reads the switches
+// if one of them has one: the diary's don't, and this runs on every answer.
+export const currentSkills = async (uid: string, skills: Skill[], settings: SkillSettings): Promise<UserSkills> => {
+    const switchable = skills.some(({info}) => info !== undefined)
+    return skillsOf(uid, skills, switchable ? await settings.disabled(uid) : [])
+}
+
 // The user has no skill with that id, or it has no switch.
 export class SkillNotFoundError extends Error {
     constructor() {

@@ -4,7 +4,7 @@ import path from 'node:path'
 import type { Router } from 'express'
 import type { Server } from 'socket.io'
 import type { Skill } from './domain/skill.js'
-import { skillsOf, type SkillSettings } from './domain/skill-settings.js'
+import { currentSkills, type SkillSettings } from './domain/skill-settings.js'
 import type { DailyConversation } from './domain/conversation.js'
 import env from '../../config/env.js'
 import { createFirebaseTokenVerifier } from '../../shared/auth/token-verifier.js'
@@ -76,7 +76,7 @@ const createSection = ({io, section, skillSettings}: SectionDeps): Section => {
     const configDir = path.join(homedir(), '.elber', 'agent')
     mkdirSync(configDir, {recursive: true})
 
-    const skillsFor = async (uid: string) => skillsOf(uid, skills, await skillSettings.disabled(uid))
+    const skillsFor = (uid: string) => currentSkills(uid, skills, skillSettings)
     // To switch agent framework, swap this adapter for another Assistant.
     const assistant = new ClaudeAgentAssistant({apiKey: env.ANTHROPIC_API_KEY, model: MODEL, systemPrompt, webTools, toolSearch, workDir, configDir, skillsFor})
     const conversations = new FirestoreConversationRepository(firestore, collection)
