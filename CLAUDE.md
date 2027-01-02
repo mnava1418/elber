@@ -71,7 +71,7 @@ The model sees the tools as `mcp__elber__<name>`; the UI sees the bare name. A t
 
 Widgets: `show({type, data})` is stored with the message and sent as `chat:widget`. Each `type` needs its own card in the skill's folder in the web and the mobile app (see below). Use `modules/chat/skills/weather` as the reference implementation, and tell the model how to use new tools in the skill's `instructions.md`.
 
-In the web and the mobile app a skill also has its folder, `src/chat/skills/<skill>/`, with the same name as in the backend: its `index.ts(x)` exports a `SkillUi` (`src/chat/skill.ts`) with each tool's icon, label and summary text, by the tool's backend name, and its cards by widget type; its icons, cards and their CSS live next to it. A new skill is that folder plus its line in `src/chat/skills/index.ts`, in both apps. `tools.ts` and `Widgets.tsx` read that list, and nothing else in the chat names a skill. A tool without an entry shows as a web search.
+In the web and the mobile app a skill also has its folder, `src/chat/skills/<skill>/`, with the same name as in the backend: its `index.ts(x)` exports a `SkillUi` (`src/chat/skill.ts`) with each tool's icon, label and summary text, by the tool's backend name, its cards by widget type, and for one with a switch its `badge` (icon and color on the Skills page); its icons, cards and their CSS live next to it. A new skill is that folder plus its line in `src/chat/skills/index.ts`, in both apps. `tools.ts` and `Widgets.tsx` read that list, and nothing else in the chat names a skill. A tool without an entry shows as a web search.
 
 ### Training (the coach)
 

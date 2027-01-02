@@ -4,6 +4,7 @@ import type { WeatherReport } from './weather'
 import { WeatherCard } from './WeatherCard'
 
 export const weather: SkillUi = {
+  badge: { id: 'weather', icon: CloudIcon, color: 'cyan' },
   tools: {
     get_weather: {
       icon: CloudIcon,
