@@ -12,7 +12,7 @@ export const DRAFT: CoachPlanDraft = {
 }
 
 export const PLAN: CoachPlan = {
-    id: 'p1', status: 'active', startedOn: '2026-11-20', closedOn: null, ...DRAFT,
+    id: 'p1', status: 'active', startedOn: '2026-11-20', restartedOn: null, closedOn: null, ...DRAFT,
     routines: [{id: 'a', ...DRAFT.routines[0]!}],
 }
 

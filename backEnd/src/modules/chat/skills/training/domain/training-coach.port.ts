@@ -43,6 +43,8 @@ export interface CoachPlan {
     notes: string | null
     status: 'active' | 'closed'
     startedOn: string
+    // Its weeks count from here if the user started it over.
+    restartedOn: string | null
     durationWeeks: number
     daysPerWeek: number
     routines: CoachRoutine[]
@@ -85,7 +87,7 @@ export interface CoachProgress {
     exercises: {name: string}[]
 }
 
-// Dates are YYYY-MM-DD. There is no way to start or close plans or to mark
+// Dates are YYYY-MM-DD. There is no way to start, restart or close plans or to mark
 // days: only the user does that, in the training page.
 export interface TrainingCoach {
     getProfile(uid: string): Promise<CoachProfile>

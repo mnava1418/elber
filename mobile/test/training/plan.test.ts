@@ -16,6 +16,8 @@ describe('training days', () => {
   it('counts days and ends a plan on its last planned day', () => {
     expect(daysBetween('2026-11-30', '2026-12-05')).toBe(5)
     expect(plannedEndOf({ startedOn: '2026-11-30', durationWeeks: 4 })).toBe('2026-12-27')
+    // Started over: it counts from that day.
+    expect(plannedEndOf({ startedOn: '2026-11-30', restartedOn: '2026-12-14', durationWeeks: 4 })).toBe('2027-01-10')
   })
 
   it('gives the calendar a day and gets the same one back', () => {

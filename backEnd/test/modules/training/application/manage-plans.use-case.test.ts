@@ -65,6 +65,27 @@ describe('ManagePlansUseCase', () => {
         })
     })
 
+    describe('restart', () => {
+        it('only changes the day its weeks count from', async () => {
+            const plan = await useCase.create('uid-1', planDraft(), '2026-11-01')
+
+            const restarted = await useCase.restart('uid-1', plan.id, '2026-11-20')
+
+            expect(restarted).toEqual({...plan, restartedOn: '2026-11-20'})
+            expect(await useCase.getActive('uid-1')).toEqual(restarted)
+        })
+
+        it("refuses a closed plan, someone else's and a day before it started", async () => {
+            const plan = await useCase.create('uid-1', planDraft(), '2026-11-10')
+
+            await expect(useCase.restart('uid-1', plan.id, '2026-11-09')).rejects.toThrow(InvalidTrainingDataError)
+            await expect(useCase.restart('uid-1', plan.id, 'hoy')).rejects.toThrow(InvalidTrainingDataError)
+            await expect(useCase.restart('uid-2', plan.id, '2026-11-20')).rejects.toThrow(PlanNotFoundError)
+            await useCase.close('uid-1', plan.id, '2026-11-20')
+            await expect(useCase.restart('uid-1', plan.id, '2026-11-20')).rejects.toThrow(PlanClosedError)
+        })
+    })
+
     describe('close', () => {
         it('moves the plan to the history and frees the way for a new one', async () => {
             const plan = await useCase.create('uid-1', planDraft(), '2026-11-01')

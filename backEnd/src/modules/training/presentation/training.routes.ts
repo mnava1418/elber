@@ -52,6 +52,8 @@ const buildTrainingRoutes = (requireAuth: RequestHandler, training: TrainingCont
     // Replaces what the plan says; only the active plan.
     router.put('/plans/:id', training.updatePlan)
     router.post('/plans/:id/close', training.closePlan)
+    // Its weeks and rotation start over on {restartedOn}; only the active plan.
+    router.post('/plans/:id/restart', training.restartPlan)
 
     // ?from=&to=, both optional and inclusive.
     router.get('/sessions', training.listSessions)

@@ -79,6 +79,7 @@ export default function Training() {
           today={today}
           nextRoutineId={page.summary.nextRoutine?.id ?? null}
           busy={busy}
+          onRestart={t.restart}
           onClose={t.close}
           onSave={t.savePlan}
         />

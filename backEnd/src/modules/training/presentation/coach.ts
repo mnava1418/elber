@@ -33,7 +33,7 @@ const attempt = async <T>(action: () => Promise<T>): Promise<T | CoachError> => 
 // Inbound adapter for the chat's coach skill: what Elber may do with the
 // training data. app.ts hands it to the chat, which never imports this
 // module: the skill declares the shape it needs and this object fits it.
-// Elber prepares plans but can't start or close them, mark days or touch
+// Elber prepares plans but can't start, restart or close them, mark days or touch
 // measurements: that is the page's job, so there is no method for it.
 export const buildCoach = (useCases: TrainingUseCases) => ({
     getProfile: (uid: string) => useCases.profile.get(uid),

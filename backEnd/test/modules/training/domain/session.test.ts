@@ -3,6 +3,8 @@ import { nextRoutine, type TrainingSession } from '../../../../src/modules/train
 
 const plan = {
     id: 'p1',
+    startedOn: '2026-11-16',
+    restartedOn: null,
     routines: [
         {id: 'a', name: 'Día A', exercises: []},
         {id: 'b', name: 'Día B', exercises: []},
@@ -29,6 +31,15 @@ describe('nextRoutine', () => {
 
     it('ignores days without a routine and sessions of other plans', () => {
         expect(nextRoutine(plan, [session('2026-11-16', 'a'), session('2026-11-17', null), session('2026-11-18', 'b', 'old')])?.id).toBe('b')
+    })
+
+    it('goes back to the first routine when the plan is started over', () => {
+        const restarted = {...plan, restartedOn: '2026-11-20'}
+        const before = session('2026-11-18', 'b')
+
+        expect(nextRoutine(restarted, [before])?.id).toBe('a')
+        // What they train from that day on counts, that day included.
+        expect(nextRoutine(restarted, [before, session('2026-11-20', 'a')])?.id).toBe('b')
     })
 
     it('restarts if the last routine was removed from the plan', () => {

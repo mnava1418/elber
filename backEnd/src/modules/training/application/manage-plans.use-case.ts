@@ -5,7 +5,7 @@ import type { PlanRepository } from '../domain/training.repositories.js'
 import { checkDate } from '../domain/validation.js'
 
 // Training plans: one active at a time, the rest is history. Elber and the
-// page create and edit them; only the page closes them (that is up to the
+// page create and edit them; only the page closes and restarts them (that is up to the
 // entry points, not to this use case).
 class ManagePlansUseCase {
     constructor(
@@ -39,6 +39,7 @@ class ManagePlansUseCase {
             ...fields,
             status: 'active',
             startedOn,
+            restartedOn: null,
             closedOn: null,
             routines: assignRoutineIds(routines, [], this.newId),
         })
@@ -53,6 +54,18 @@ class ManagePlansUseCase {
         const updated: Plan = {...plan, ...fields, routines: assignRoutineIds(routines, plan.routines, this.newId)}
         await this.plans.save(uid, updated)
         return updated
+    }
+
+    // Starts it over on `restartedOn` (the user's today): back to its first
+    // week and routine. What it says and the days trained stay.
+    restart = async (uid: string, planId: string, restartedOn: string): Promise<Plan> => {
+        checkDate('restartedOn', restartedOn)
+        const plan = await this.get(uid, planId)
+        if (plan.status === 'closed') throw new PlanClosedError(planId)
+        if (restartedOn < plan.startedOn) throw new InvalidTrainingDataError('restartedOn is before the plan started')
+        const restarted: Plan = {...plan, restartedOn}
+        await this.plans.save(uid, restarted)
+        return restarted
     }
 
     // Moves it to the history on `closedOn` (the user's today).

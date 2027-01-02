@@ -53,7 +53,7 @@ class ManageReadyPlanUseCase {
             await this.plans.save(uid, {...active, status: 'closed', closedOn: today})
         }
         const {preparedOn: _, ...fields} = ready
-        const plan = await this.plans.create(uid, {...fields, status: 'active', startedOn: today, closedOn: null})
+        const plan = await this.plans.create(uid, {...fields, status: 'active', startedOn: today, restartedOn: null, closedOn: null})
         await this.readyPlans.delete(uid)
         return plan
     }

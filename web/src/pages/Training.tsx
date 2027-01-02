@@ -87,6 +87,7 @@ function Training() {
                 today={today}
                 nextRoutineId={data.summary.nextRoutine?.id ?? null}
                 busy={t.busy}
+                onRestart={t.restart}
                 onClose={t.close}
                 onSave={t.savePlan}
               />

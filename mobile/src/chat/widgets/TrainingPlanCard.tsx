@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { Text, TIGHT_TEXT_SCALE, useTextScale } from '../../components'
 import { DumbbellIcon } from '../../components/icons'
 import { brand, chatColors } from '../../theme'
-import { restLabel, shortDate, type PlanCardData, type PlanExercise } from '../../training/plan'
+import { countsFrom, restLabel, shortDate, type PlanCardData, type PlanExercise } from '../../training/plan'
 
 function ExerciseRow({ exercise }: { exercise: PlanExercise }) {
   const { name, sets, reps, weightLb, restSeconds, notes } = exercise
@@ -55,7 +55,7 @@ export function TrainingPlanCard({ plan }: { plan: PlanCardData }) {
         {name}
       </Text>
       <Text size={13} color={chatColors.muted}>
-        {weeks} · {days} por semana{plan.status === 'ready' ? '' : ` · desde el ${shortDate(plan.startedOn)}`}
+        {weeks} · {days} por semana{plan.status === 'ready' ? '' : ` · desde el ${shortDate(countsFrom(plan))}`}
       </Text>
       {goal ? (
         <Text size={14} color={chatColors.ink}>

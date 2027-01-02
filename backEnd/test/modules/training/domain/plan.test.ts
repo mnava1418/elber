@@ -48,6 +48,7 @@ describe('assignRoutineIds', () => {
 
 describe('plannedEndOf', () => {
     it('is the last day of its last week', () => {
-        expect(plannedEndOf({startedOn: '2026-11-16', durationWeeks: 4})).toBe('2026-12-13')
+        expect(plannedEndOf({startedOn: '2026-11-16', restartedOn: null, durationWeeks: 4})).toBe('2026-12-13')
+        expect(plannedEndOf({startedOn: '2026-11-16', restartedOn: '2026-12-07', durationWeeks: 4})).toBe('2027-01-03')
     })
 })

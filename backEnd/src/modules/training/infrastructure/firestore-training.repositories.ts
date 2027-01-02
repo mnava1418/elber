@@ -124,6 +124,8 @@ const toPlan = (doc: DocumentSnapshot): Plan => {
         notes: data.notes ?? null,
         status: data.status,
         startedOn: data.startedOn,
+        // Missing in plans saved before they could be restarted.
+        restartedOn: data.restartedOn ?? null,
         durationWeeks: data.durationWeeks,
         daysPerWeek: data.daysPerWeek,
         closedOn: data.closedOn ?? null,

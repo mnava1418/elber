@@ -57,7 +57,7 @@ describe('ManageReadyPlanUseCase', () => {
     })
 
     it('only closes the active plan when the user agreed', async () => {
-        const old = await plans.create('uid-1', {...planDraft(), status: 'active', startedOn: '2026-11-02', closedOn: null, routines: []})
+        const old = await plans.create('uid-1', {...planDraft(), status: 'active', startedOn: '2026-11-02', restartedOn: null, closedOn: null, routines: []})
         await useCase.prepare('uid-1', planDraft(), '2026-11-20')
 
         await expect(useCase.start('uid-1', TODAY, false)).rejects.toBeInstanceOf(PlanAlreadyActiveError)

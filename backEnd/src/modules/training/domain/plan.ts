@@ -35,6 +35,10 @@ export interface Plan {
     notes: string | null
     status: PlanStatus
     startedOn: string
+    // The last time the user started it over, or null. Its weeks count from
+    // here; startedOn stays, so the streak and the days before still know
+    // this plan was the active one.
+    restartedOn: string | null
     durationWeeks: number
     // The weekly target of the streak while the plan is active.
     daysPerWeek: number
@@ -122,7 +126,10 @@ export const assignRoutineIds = (drafts: RoutineDraft[], existing: Routine[], ne
     })
 }
 
+// The day the plan's weeks count from.
+export const countsFrom = (plan: Pick<Plan, 'startedOn' | 'restartedOn'>): string => plan.restartedOn ?? plan.startedOn
+
 // When the plan was meant to end. Informative only: it stays active until
 // the user closes it.
-export const plannedEndOf = (plan: Pick<Plan, 'startedOn' | 'durationWeeks'>): string =>
-    addDays(plan.startedOn, plan.durationWeeks * 7 - 1)
+export const plannedEndOf = (plan: Pick<Plan, 'startedOn' | 'restartedOn' | 'durationWeeks'>): string =>
+    addDays(countsFrom(plan), plan.durationWeeks * 7 - 1)
