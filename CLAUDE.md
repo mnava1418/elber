@@ -6,7 +6,7 @@ Elber is a personal, Jarvis-like assistant (a learning project): a chat with Cla
 
 - `backEnd/`: Express 5 + Socket.IO + TypeScript 7, Firebase Admin (Auth + Firestore).
 - `web/`: React 19 + Vite + React Router 7, Firebase client auth, socket.io-client.
-- `mobile/`: the iOS/Android app, Expo (React Native) + Expo Router, being built in phases to do exactly what the web does (see Mobile architecture).
+- `mobile/`: the iOS/Android app, Expo (React Native) + Expo Router. It does exactly what the web does (see Mobile architecture).
 
 ## Commands
 
