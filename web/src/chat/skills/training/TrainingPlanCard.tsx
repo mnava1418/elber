@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { countsFrom, restLabel, shortDate, type PlanCardData, type PlanExercise } from '../../training/plan'
-import { DumbbellIcon } from '../icons'
-import '../../styles/TrainingPlanCard.css'
+import { countsFrom, restLabel, shortDate, type PlanCardData, type PlanExercise } from '../../../training/plan'
+import { DumbbellIcon } from './icons'
+import './TrainingPlanCard.css'
 
 function ExerciseRow({ exercise }: { exercise: PlanExercise }) {
   const { name, sets, reps, weightLb, restSeconds, notes } = exercise

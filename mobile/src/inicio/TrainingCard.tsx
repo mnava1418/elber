@@ -1,7 +1,7 @@
 import { router } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
 import { Button, LoadError, Text, TIGHT_TEXT_SCALE } from '../components'
-import { TrainingIcon } from '../components/icons'
+import { TrainingIcon } from '../chat/skills/training/icons'
 import { brand, colors } from '../theme'
 import { DashCard, DashLabel, DashLoading, DashText, DashTitle, type RetryProps } from './DashCard'
 import { detail, headline } from './training-text'

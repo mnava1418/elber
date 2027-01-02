@@ -2,7 +2,8 @@ jest.mock('../../src/lib/firebase', () => ({ auth: null }))
 
 import { composerHint } from '../../src/chat/composer-hint'
 import { toTurns } from '../../src/chat/history'
-import { hostOf, toolDetail, toolKind } from '../../src/chat/tools'
+import { hostOf } from '../../src/chat/host'
+import { toolUi } from '../../src/chat/tools'
 import { groupByDate } from '../../src/chat/useConversations'
 import { shouldReconnectOnReturn } from '../../src/chat/useForegroundReconnect'
 
@@ -17,17 +18,18 @@ describe('hostOf', () => {
   })
 })
 
-describe('tools', () => {
-  it('maps the backend names, with web search as the fallback', () => {
-    expect(toolKind('get_weather')).toBe('weather')
-    expect(toolKind('get_active_plan')).toBe('get_plans')
-    expect(toolKind('something_new')).toBe('search')
+describe('toolUi', () => {
+  it('knows the backend names, with web search as the fallback', () => {
+    expect(toolUi('get_weather').label).toBe('Consultando el clima')
+    expect(toolUi('get_active_plan')).toBe(toolUi('get_plans'))
+    expect(toolUi('something_new')).toBe(toolUi('WebSearch'))
   })
 
   it('shows the domain for pages and the user for a weather without place', () => {
-    expect(toolDetail('read', 'https://www.ejemplo.com/a')).toBe('ejemplo.com')
-    expect(toolDetail('read', 'no es url')).toBe('no es url')
-    expect(toolDetail('weather')).toBe('tu ubicación')
+    const page = toolUi('WebFetch').detail
+    expect(page?.('https://www.ejemplo.com/a')).toBe('ejemplo.com')
+    expect(page?.('no es url')).toBe('no es url')
+    expect(toolUi('get_weather').detail?.('')).toBe('tu ubicación')
   })
 })
 
@@ -46,7 +48,7 @@ describe('toTurns', () => {
         widgets: [],
       },
     ])
-    expect(turns[1]).toMatchObject({ role: 'elber', replyTo: 'u1', steps: [{ id: 'e1-0', kind: 'search', detail: 'clima', status: 'done' }] })
+    expect(turns[1]).toMatchObject({ role: 'elber', replyTo: 'u1', steps: [{ id: 'e1-0', tool: 'WebSearch', detail: 'clima', status: 'done' }] })
   })
 })
 

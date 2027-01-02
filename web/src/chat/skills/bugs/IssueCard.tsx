@@ -1,6 +1,6 @@
-import { BugIcon } from '../icons'
+import { BugIcon } from './icons'
 import type { CreatedIssue } from './issue'
-import '../../styles/IssueCard.css'
+import './IssueCard.css'
 
 export function IssueCard({ issue }: { issue: CreatedIssue }) {
   return (

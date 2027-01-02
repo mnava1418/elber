@@ -109,7 +109,7 @@ export const chatColors = {
   spinnerTrack: 'rgba(55, 214, 208, 0.25)',
   pressedBg: 'rgba(213, 255, 248, 0.05)',
   sourceNumberBg: 'rgba(55, 214, 208, 0.14)',
-  // Weather card (web/src/styles/WeatherCard.css). Solid, not translucent: the
+  // Weather card (web/src/chat/skills/weather/WeatherCard.css). Solid, not translucent: the
   // partly cloudy icon fills its cloud with it.
   weatherBg: '#0c3240',
   weatherRain: '#7cc4ff',

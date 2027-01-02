@@ -1,7 +1,7 @@
-import { AlertIcon } from '../icons'
+import { AlertIcon } from '../../icons'
 import { WeatherIcon } from './WeatherIcon'
 import { capitalize, dayLabel, deg, hourOf, longDate, type WeatherReport } from './weather'
-import '../../styles/WeatherCard.css'
+import './WeatherCard.css'
 
 // Below this, a chance of rain is noise.
 const SHOW_RAIN_FROM = 20

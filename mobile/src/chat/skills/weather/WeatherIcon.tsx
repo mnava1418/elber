@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import Svg, { Circle, G, Path } from 'react-native-svg'
-import { brand, chatColors, colors } from '../../theme'
+import { brand, chatColors, colors } from '../../../theme'
 
 // OpenWeather's icon codes ("10d": rain, day) as line icons. Copy of
-// web/src/chat/widgets/WeatherIcon.tsx, with the colors of WeatherCard.css.
+// web/src/chat/skills/weather/WeatherIcon.tsx, with the colors of WeatherCard.css.
 // https://openweathermap.org/weather-conditions
 type Kind = 'clear' | 'partly' | 'clouds' | 'rain' | 'storm' | 'snow' | 'mist'
 

@@ -1,9 +1,9 @@
 import { router } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { Text, TIGHT_TEXT_SCALE, useTextScale } from '../../components'
-import { DumbbellIcon } from '../../components/icons'
-import { brand, chatColors } from '../../theme'
-import { countsFrom, restLabel, shortDate, type PlanCardData, type PlanExercise } from '../../training/plan'
+import { Text, TIGHT_TEXT_SCALE, useTextScale } from '../../../components'
+import { DumbbellIcon } from './icons'
+import { brand, chatColors } from '../../../theme'
+import { countsFrom, restLabel, shortDate, type PlanCardData, type PlanExercise } from '../../../training/plan'
 
 function ExerciseRow({ exercise }: { exercise: PlanExercise }) {
   const { name, sets, reps, weightLb, restSeconds, notes } = exercise
@@ -31,7 +31,7 @@ function ExerciseRow({ exercise }: { exercise: PlanExercise }) {
 }
 
 // The plan Elber just saved, so the user sees what was stored without asking
-// (web/src/chat/widgets/TrainingPlanCard.tsx). A ready plan hasn't started:
+// (web/src/chat/skills/training/TrainingPlanCard.tsx). A ready plan hasn't started:
 // the user starts it in the training screen.
 export function TrainingPlanCard({ plan }: { plan: PlanCardData }) {
   const { name, goal, notes, durationWeeks, daysPerWeek, routines } = plan

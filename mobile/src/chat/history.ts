@@ -1,6 +1,5 @@
 import { apiDeleteAuth, apiGetAuth, apiPatchAuth } from '../lib/api'
 import type { Widget } from '../lib/socket'
-import { toolDetail, toolKind } from './tools'
 import type { Source, Turn } from './types'
 
 // Contract of the backend's chat history (GET/DELETE <section>/conversations).
@@ -95,10 +94,7 @@ export function toTurns(messages: StoredMessage[]): Turn[] {
       text: m.text,
       sources: m.sources,
       widgets: m.widgets,
-      steps: m.tools.map((tool, i) => {
-        const kind = toolKind(tool.name)
-        return { id: `${m.id}-${i}`, kind, detail: toolDetail(kind, tool.detail), status: 'done' }
-      }),
+      steps: m.tools.map((tool, i) => ({ id: `${m.id}-${i}`, tool: tool.name, detail: tool.detail ?? '', status: 'done' })),
     }
   })
 }

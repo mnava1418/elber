@@ -48,7 +48,7 @@ describe('socketIoTransport', () => {
 
     expect(events).toEqual([
       { type: 'conversation', turnId: 't1', id: 'c1', title: 'Hola' },
-      { type: 'tool_start', turnId: 't1', step: { id: 'step-1', kind: 'read', detail: 'ejemplo.com' } },
+      { type: 'tool_start', turnId: 't1', step: { id: 'step-1', tool: 'WebFetch', detail: 'https://www.ejemplo.com/a' } },
       { type: 'tool_end', turnId: 't1', stepId: 'step-1' },
       { type: 'delta', turnId: 't1', text: 'Ho' },
       { type: 'done', turnId: 't1' },

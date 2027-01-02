@@ -1,4 +1,4 @@
-// Data of the 'weather' widget. Copy of web/src/chat/widgets/weather.ts (itself a copy of WeatherReport in
+// Data of the 'weather' widget. Copy of web/src/chat/skills/weather/weather.ts (itself a copy of WeatherReport in
 // backEnd/src/modules/chat/skills/weather/domain/weather.ts): change them together.
 // Times are the place's local time, "YYYY-MM-DDTHH:mm" (dates "YYYY-MM-DD").
 // Temperatures in °C, wind in km/h, rain and snow in mm, chances 0-100.

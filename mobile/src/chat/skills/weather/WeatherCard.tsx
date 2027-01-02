@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { Text, TIGHT_TEXT_SCALE, useTextScale } from '../../components'
-import { AlertIcon, ChevronIcon } from '../../components/icons'
-import { chatColors, gradients } from '../../theme'
+import { Text, TIGHT_TEXT_SCALE, useTextScale } from '../../../components'
+import { AlertIcon, ChevronIcon } from '../../../components/icons'
+import { chatColors, gradients } from '../../../theme'
 import { WeatherIcon } from './WeatherIcon'
 import { capitalize, dayLabel, deg, hourOf, longDate, type WeatherReport } from './weather'
 
-// The web's weather card (web/src/chat/widgets/WeatherCard.tsx), as it lays
+// The web's weather card (web/src/chat/skills/weather/WeatherCard.tsx), as it lays
 // out on phones: the stats in two columns, the hours scrolling sideways.
 
 // Below this, a chance of rain is noise.

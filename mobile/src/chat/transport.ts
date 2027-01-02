@@ -1,6 +1,5 @@
 import { createChatSocket } from '../lib/socket'
 import { currentLocation } from './location'
-import { toolDetail, toolKind } from './tools'
 import type { ServerEvent, Source } from './types'
 
 export interface TransportHandlers {
@@ -92,9 +91,8 @@ export const socketIoTransport = (namespace: string): Transport => (h) => {
   socket.on('chat:tool', ({ name, detail }) => {
     if (draining || !turnId) return
     endStep()
-    const kind = toolKind(name)
     runningStep = `step-${++stepCount}`
-    h.onEvent({ type: 'tool_start', turnId, step: { id: runningStep, kind, detail: toolDetail(kind, detail) } })
+    h.onEvent({ type: 'tool_start', turnId, step: { id: runningStep, tool: name, detail: detail ?? '' } })
   })
   socket.on('chat:delta', ({ text }) => {
     if (draining || !turnId) return
@@ -189,9 +187,9 @@ export const mockTransport: Transport = (h) => {
   // Every message (and retry) gets the same demo answer.
   const answer = (turnId: string) => {
     let t = 700
-    schedule(turnId, t, () => h.onEvent({ type: 'tool_start', turnId, step: { id: 's1', kind: 'search', detail: 'clima en CDMX fin de semana' } }))
+    schedule(turnId, t, () => h.onEvent({ type: 'tool_start', turnId, step: { id: 's1', tool: 'WebSearch', detail: 'clima en CDMX fin de semana' } }))
     schedule(turnId, (t += 1100), () => h.onEvent({ type: 'tool_end', turnId, stepId: 's1' }))
-    schedule(turnId, t, () => h.onEvent({ type: 'tool_start', turnId, step: { id: 's2', kind: 'read', detail: 'smn.conagua.gob.mx' } }))
+    schedule(turnId, t, () => h.onEvent({ type: 'tool_start', turnId, step: { id: 's2', tool: 'WebFetch', detail: 'smn.conagua.gob.mx' } }))
     schedule(turnId, (t += 1200), () => h.onEvent({ type: 'tool_end', turnId, stepId: 's2' }))
     schedule(turnId, t, () => h.onEvent({ type: 'sources', turnId, sources: DEMO_SOURCES }))
     for (const chunk of DEMO_TEXT.match(/\S+\s*/g) ?? []) {

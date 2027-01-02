@@ -29,7 +29,7 @@ export interface ChatServerEvents {
   'chat:location': (ack: (reply: LocationReply) => void) => void
 }
 
-// Each `type` has its own `data` (see src/chat/widgets, phase 8).
+// Each `type` has its own `data` (see src/chat/skills).
 export interface Widget {
   type: string
   data: unknown

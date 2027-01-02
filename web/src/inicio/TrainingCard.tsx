@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Button, Card } from '../components'
-import { TrainingIcon } from '../chat/icons'
+import { TrainingIcon } from '../chat/skills/training/icons'
 import type { CardState, TrainingCardData } from './useInicio'
 
 // Training: what today holds, plus the streak and this week's count.
