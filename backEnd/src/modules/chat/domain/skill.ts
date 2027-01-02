@@ -39,6 +39,10 @@ export interface SkillTool<Shape extends z.ZodRawShape = z.ZodRawShape> {
     // The model reads it to decide when to call the tool.
     description: string
     input: Shape
+    // In a section with tool search the model only sees the names of the tools
+    // until it looks one up, which takes it one more step. True for those it
+    // should use on its own initiative: it has them from the start.
+    alwaysLoaded?: boolean
     // Its result goes to the model as JSON. Expected outcomes the model must
     // react to (place not found...) are results, not errors; it throws only
     // when the tool fails.

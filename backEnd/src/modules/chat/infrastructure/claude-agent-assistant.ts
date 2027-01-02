@@ -10,6 +10,11 @@ import { citationContext, SourceList, sourcesIn } from './web-sources.js'
 // reachable from the internet they must not exist.
 const WEB_TOOLS = ['WebSearch', 'WebFetch']
 
+// Lets the model load a tool's definition when it needs it, instead of sending
+// them all in every message: they were most of the context, and with many it
+// starts to pick the wrong one. It only finds tools the agent already has.
+const TOOL_SEARCH = 'ToolSearch'
+
 // The skills' tools are served by an in-process MCP server with this name;
 // the model sees them as mcp__elber__<name>.
 const SKILLS_SERVER = 'elber'
@@ -22,6 +27,8 @@ interface ClaudeAgentAssistantConfig {
     systemPrompt: string
     // Whether it can search the web and read pages.
     webTools: boolean
+    // Whether it looks its tools up instead of having them all from the start.
+    toolSearch: boolean
     // Empty directory the agent runs in, away from the backend's code and secrets.
     workDir: string
     // Where the agent keeps its sessions (one .jsonl per conversation), apart
@@ -41,7 +48,7 @@ class ClaudeAgentAssistant implements Assistant {
     private readonly skillsFor: ClaudeAgentAssistantConfig['skillsFor']
     private readonly builtInTools: string[]
 
-    constructor({apiKey, model, systemPrompt, webTools, workDir, configDir, skillsFor}: ClaudeAgentAssistantConfig) {
+    constructor({apiKey, model, systemPrompt, webTools, toolSearch, workDir, configDir, skillsFor}: ClaudeAgentAssistantConfig) {
         this.systemPrompt = systemPrompt
         this.workDir = workDir
         this.skillsFor = skillsFor
@@ -50,7 +57,7 @@ class ClaudeAgentAssistant implements Assistant {
         // sessions in this process's CLAUDE_CONFIG_DIR.
         process.env.CLAUDE_CONFIG_DIR = configDir
         // An empty list leaves the agent with no built-in tool at all.
-        this.builtInTools = webTools ? WEB_TOOLS : []
+        this.builtInTools = [...(toolSearch ? [TOOL_SEARCH] : []), ...(webTools ? WEB_TOOLS : [])]
         this.options = {
             model,
             // `tools` decides which built-in tools exist; `allowedTools` (set
@@ -75,11 +82,14 @@ class ClaudeAgentAssistant implements Assistant {
                 CLAUDE_CONFIG_DIR: configDir,
                 ANTHROPIC_API_KEY: apiKey,
                 CLAUDE_AGENT_SDK_CLIENT_APP: 'elber',
+                // Explicit: left out, the SDK decides by itself.
+                ENABLE_TOOL_SEARCH: String(toolSearch),
             },
             // Stream the text as it's written, not only complete messages.
             includePartialMessages: true,
-            // Safety net against runaway tool loops.
-            maxTurns: 10,
+            // Safety net against runaway tool loops. Looking tools up takes
+            // turns too, and the coach already uses several.
+            maxTurns: 15,
         }
     }
 
@@ -181,7 +191,7 @@ const skillsServer = (tools: SkillTool[], context: SkillContext): McpSdkServerCo
             // The model tells the user instead of the whole answer failing.
             return {content: [{type: 'text', text: 'The tool failed, try again later.'}], isError: true}
         }
-    })),
+    }, {alwaysLoad: skillTool.alwaysLoaded})),
 })
 
 // After each search or page read, numbers its sources and tells the model
@@ -218,7 +228,8 @@ export function* toEvents(message: SDKMessage, hasText: boolean): Generator<Assi
             // Complete messages: their text already arrived as deltas, only
             // tool calls matter here (their input is complete by now).
             for (const block of message.message.content) {
-                if (block.type === 'tool_use') {
+                // Looking a tool up is internal: the user only sees its use.
+                if (block.type === 'tool_use' && block.name !== TOOL_SEARCH) {
                     yield {type: 'tool', name: toolName(block.name), detail: toolDetail(block.input)}
                 }
             }
