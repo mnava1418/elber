@@ -1,8 +1,15 @@
+import type { Router } from 'express'
 import type { Server } from 'socket.io'
 import env from '../../config/env.js'
+import { createFirebaseTokenVerifier } from '../../shared/auth/token-verifier.js'
 import { journalDay } from '../../shared/dates/journal-day.js'
+import { firebaseAuth, firestore } from '../../shared/firebase/firebase-admin.js'
+import { buildRequireAuth } from '../../shared/http/middlewares/auth.middleware.js'
+import SwitchSkillsUseCase from './application/switch-skills.use-case.js'
 import { DIARY_SYSTEM_PROMPT } from './infrastructure/diary-system-prompt.js'
 import { ELBER_SYSTEM_PROMPT } from './infrastructure/elber-system-prompt.js'
+import FirestoreSkillSettings from './infrastructure/firestore-skill-settings.js'
+import buildSkillsRoutes from './presentation/skills.routes.js'
 import createSection, { type Section } from './section.js'
 import createBugsSkill from './skills/bugs/index.js'
 import createJournalSkill from './skills/journal/index.js'
@@ -16,6 +23,8 @@ import createWeatherSkill from './skills/weather/index.js'
 export interface ChatModule {
     chat: Section
     diary: Section
+    // The Skills screen: each user's skills and their switches.
+    skills: {router: Router}
 }
 
 interface ChatModuleDeps {
@@ -27,18 +36,20 @@ interface ChatModuleDeps {
 
 const createChatModule = ({io, training}: ChatModuleDeps): ChatModule => {
     const memory = createMemorySkills()
+    const skillSettings = new FirestoreSkillSettings(firestore)
+    const chatSkills = [createWeatherSkill(), memory.skill, createBugsSkill(), createTrainingSkill(training)]
 
-    const chat = createSection({io, section: {
+    const chat = createSection({io, skillSettings, section: {
         namespace: '/chat',
         collection: 'conversations',
         systemPrompt: ELBER_SYSTEM_PROMPT,
-        skills: [createWeatherSkill(), memory.skill, createBugsSkill(), createTrainingSkill(training)],
+        skills: chatSkills,
         webTools: true,
     }})
 
     // The diary only has its own tools and the profile: the chat can't reach
     // its conversations, and it can't reach the chat's notes or the web.
-    const diary = createSection({io, section: {
+    const diary = createSection({io, skillSettings, section: {
         namespace: '/diary',
         collection: 'diary',
         systemPrompt: DIARY_SYSTEM_PROMPT,
@@ -51,7 +62,14 @@ const createChatModule = ({io, training}: ChatModuleDeps): ChatModule => {
         },
     }})
 
-    return {chat, diary}
+    const skills = {
+        router: buildSkillsRoutes(
+            buildRequireAuth(createFirebaseTokenVerifier(firebaseAuth)),
+            new SwitchSkillsUseCase(chatSkills, skillSettings),
+        ),
+    }
+
+    return {chat, diary, skills}
 }
 
 export default createChatModule

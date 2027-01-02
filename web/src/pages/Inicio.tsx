@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Button, GradientText, Logo } from '../components'
 import { LogoutIcon } from '../chat/icons'
 import { useAuth } from '../context/useAuth'
@@ -27,10 +27,15 @@ function Inicio() {
     <div className="inicio">
       <header className="inicio-nav inicio-nav--wide">
         <Logo size="sm" />
-        <Button variant="ghost" onClick={handleLogout} className="inicio-logout">
-          <LogoutIcon />
-          Cerrar sesión
-        </Button>
+        <nav className="inicio-actions">
+          <Button as={Link} to="/skills" variant="ghost">
+            Skills
+          </Button>
+          <Button variant="ghost" onClick={handleLogout} className="inicio-logout">
+            <LogoutIcon />
+            Cerrar sesión
+          </Button>
+        </nav>
       </header>
 
       <main className="inicio-main inicio-main--wide">

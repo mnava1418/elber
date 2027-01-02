@@ -4,6 +4,7 @@ import path from 'node:path'
 import type { Router } from 'express'
 import type { Server } from 'socket.io'
 import type { Skill } from './domain/skill.js'
+import { skillsOf, type SkillSettings } from './domain/skill-settings.js'
 import type { DailyConversation } from './domain/conversation.js'
 import env from '../../config/env.js'
 import { createFirebaseTokenVerifier } from '../../shared/auth/token-verifier.js'
@@ -59,9 +60,11 @@ export interface ChatSection {
 interface SectionDeps {
     io: Server
     section: ChatSection
+    // Which skills each user turned off.
+    skillSettings: SkillSettings
 }
 
-const createSection = ({io, section}: SectionDeps): Section => {
+const createSection = ({io, section, skillSettings}: SectionDeps): Section => {
     const {namespace, collection, systemPrompt, skills, webTools, canUse, daily} = section
     const workDir = path.join(tmpdir(), 'elber-agent')
     mkdirSync(workDir, {recursive: true})
@@ -69,8 +72,9 @@ const createSection = ({io, section}: SectionDeps): Section => {
     const configDir = path.join(homedir(), '.elber', 'agent')
     mkdirSync(configDir, {recursive: true})
 
+    const skillsFor = async (uid: string) => skillsOf(uid, skills, await skillSettings.disabled(uid))
     // To switch agent framework, swap this adapter for another Assistant.
-    const assistant = new ClaudeAgentAssistant({apiKey: env.ANTHROPIC_API_KEY, model: MODEL, systemPrompt, webTools, workDir, configDir, skills})
+    const assistant = new ClaudeAgentAssistant({apiKey: env.ANTHROPIC_API_KEY, model: MODEL, systemPrompt, webTools, workDir, configDir, skillsFor})
     const conversations = new FirestoreConversationRepository(firestore, collection)
     const sendMessage = new SendMessageUseCase(assistant, conversations, daily)
     const verifyToken = createFirebaseTokenVerifier(firebaseAuth)

@@ -1,7 +1,8 @@
 import { createSdkMcpServer, deleteSession, getSessionInfo, query, tool, type HookCallbackMatcher, type McpSdkServerConfigWithInstance, type Options, type SDKMessage } from '@anthropic-ai/claude-agent-sdk'
 import type { Skill, SkillContext, SkillTool, Widget } from '../domain/skill.js'
+import type { UserSkills } from '../domain/skill-settings.js'
 import type { Assistant, AssistantEvent, ReplyInput } from '../domain/assistant.port.js'
-import { systemPromptWith, todayContext, VOICE_CONTEXT } from './elber-system-prompt.js'
+import { skillsOffContext, systemPromptWith, todayContext, VOICE_CONTEXT } from './elber-system-prompt.js'
 import { citationContext, SourceList, sourcesIn } from './web-sources.js'
 
 // The only built-in tools the agent may have, when its section searches the
@@ -26,8 +27,9 @@ interface ClaudeAgentAssistantConfig {
     // Where the agent keeps its sessions (one .jsonl per conversation), apart
     // from the ~/.claude of whoever runs the server.
     configDir: string
-    // Their tools, and what they know about the user (weather, memory...).
-    skills: Skill[]
+    // The section's skills as this user has them now. Asked on every answer,
+    // so a switch applies from the next message, also in open conversations.
+    skillsFor: (uid: string) => Promise<UserSkills>
 }
 
 // Adapter: answers with the Claude Agent SDK, which runs the Claude Code
@@ -36,26 +38,25 @@ class ClaudeAgentAssistant implements Assistant {
     private readonly options: Options
     private readonly systemPrompt: string
     private readonly workDir: string
-    private readonly skills: Skill[]
-    private readonly tools: SkillTool[]
+    private readonly skillsFor: ClaudeAgentAssistantConfig['skillsFor']
+    private readonly builtInTools: string[]
 
-    constructor({apiKey, model, systemPrompt, webTools, workDir, configDir, skills}: ClaudeAgentAssistantConfig) {
+    constructor({apiKey, model, systemPrompt, webTools, workDir, configDir, skillsFor}: ClaudeAgentAssistantConfig) {
         this.systemPrompt = systemPrompt
         this.workDir = workDir
-        this.skills = skills
-        this.tools = skills.flatMap((skill) => skill.tools)
+        this.skillsFor = skillsFor
         // The agent (child process) gets it in `env` below; this process needs
         // it too: deleteSession() and getSessionInfo() run here and look for
         // sessions in this process's CLAUDE_CONFIG_DIR.
         process.env.CLAUDE_CONFIG_DIR = configDir
         // An empty list leaves the agent with no built-in tool at all.
-        const builtInTools = webTools ? WEB_TOOLS : []
+        this.builtInTools = webTools ? WEB_TOOLS : []
         this.options = {
             model,
-            // `tools` decides which built-in tools exist; `allowedTools` only
-            // auto-approves them (and the skills'), and `dontAsk` denies anything else.
-            tools: builtInTools,
-            allowedTools: [...builtInTools, ...this.tools.map((skillTool) => SKILL_PREFIX + skillTool.name)],
+            // `tools` decides which built-in tools exist; `allowedTools` (set
+            // per answer) only auto-approves them and the skills', and
+            // `dontAsk` denies anything else.
+            tools: this.builtInTools,
             permissionMode: 'dontAsk',
             // Only the MCP servers passed here, never one configured on the machine.
             strictMcpConfig: true,
@@ -96,16 +97,28 @@ class ClaudeAgentAssistant implements Assistant {
         let answer = ''
 
         try {
+            const skills = await this.skillsFor(uid)
+            const tools = skills.on.flatMap((skill) => skill.tools)
             const options: Options = {
                 ...this.options,
-                // Per answer: what the skills know about this user may have changed.
-                systemPrompt: systemPromptWith(this.systemPrompt, [...await contextsFor(this.skills, uid), todayContext(), ...(voice ? [VOICE_CONTEXT] : [])]),
+                allowedTools: [...this.builtInTools, ...tools.map((skillTool) => SKILL_PREFIX + skillTool.name)],
+                // Per answer: the switches, what the skills know about this
+                // user and the date may have changed. By default the SDK
+                // records a conversation's first prompt and reuses it on
+                // `resume`, ignoring this one: `snapshot: false` turns it off.
+                systemPrompt: {type: 'custom', snapshot: false, prompt: systemPromptWith(this.systemPrompt, [
+                    // First what only changes with a switch, so it stays cached.
+                    ...instructionsFor(skills),
+                    ...await contextsFor(skills.on, uid),
+                    todayContext(),
+                    ...(voice ? [VOICE_CONTEXT] : []),
+                ])},
                 abortController,
                 // The SDK reloads the conversation's history and sends it with the new message.
                 resume: sessionId,
                 hooks: {PostToolUse: [citeSources(sources)]},
                 // One per answer: its tools run with this request's user and location.
-                mcpServers: {[SKILLS_SERVER]: skillsServer(this.tools, {uid, conversationId, signal, locate, show})},
+                mcpServers: {[SKILLS_SERVER]: skillsServer(tools, {uid, conversationId, signal, locate, show})},
             }
             for await (const message of query({prompt: text, options})) {
                 // A new text block after earlier text (e.g. after a search)
@@ -136,6 +149,10 @@ class ClaudeAgentAssistant implements Assistant {
         await deleteSession(sessionId, {dir})
     }
 }
+
+// How to use the skills that are on, and which ones are off. Exported for tests.
+export const instructionsFor = ({on, off}: UserSkills): string[] =>
+    [...on.map((skill) => skill.instructions), skillsOffContext(off)].filter((text) => text != null)
 
 // What the skills know about the user, for this answer's system prompt. A
 // skill that fails to tell is left out: Elber still answers, knowing less.

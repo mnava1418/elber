@@ -18,6 +18,7 @@ import { Button } from '../components'
 import { useAuth } from '../context/useAuth'
 import { ApiError } from '../lib/api'
 import { signOutUser } from '../services/auth.service'
+import { useSuggestions } from '../skills/useSuggestions'
 import '../styles/Chat.css'
 
 // Loading a saved conversation (the one in the URL).
@@ -30,6 +31,7 @@ const isDrawer = () => window.matchMedia('(max-width: 640px)').matches
 // its own key, so moving between sections starts from scratch.
 function Chat({ section }: { section: ChatSection }) {
   const { path, api, daily, transport } = section
+  const suggestions = useSuggestions(section.suggestions)
   const navigate = useNavigate()
   const { user: authUser } = useAuth()
   const email = authUser?.email ?? ''
@@ -280,7 +282,7 @@ function Chat({ section }: { section: ChatSection }) {
                   <p>{section.intro}</p>
                 </div>
                 <div className="chat-suggestions">
-                  {section.suggestions.map((s) => (
+                  {suggestions.map((s) => (
                     <button key={s} type="button" disabled={connection !== 'open'} onClick={() => handleSend(s)}>
                       {s}
                     </button>

@@ -1,5 +1,12 @@
 import { mockTransport, socketIoTransport, type Transport } from './transport'
 
+// Something to ask, offered in an empty chat.
+export interface Suggestion {
+  text: string
+  // The skill (its id in the backend) that answers it: hidden while it is off.
+  skill?: string
+}
+
 // A section of the app with its own chat: its own agent and conversations in
 // the backend (its namespace and API path), and its own page here.
 export interface ChatSection {
@@ -14,7 +21,7 @@ export interface ChatSection {
   transport: Transport
   greeting: string
   intro: string
-  suggestions: string[]
+  suggestions: Suggestion[]
 }
 
 // VITE_CHAT_MOCK=true answers with a canned demo: handy to work on the UI
@@ -28,7 +35,11 @@ export const CHAT: ChatSection = {
   transport: transportFor('/chat'),
   greeting: '¿En qué te ayudo hoy?',
   intro: 'Pregúntame lo que quieras. Puedo buscar en la web, leer páginas y ayudarte a organizar tu día.',
-  suggestions: ['Dame el clima actual en Nueva York', '¿Que pendientes tengo?', '¿Cuando juega el Real Madrid?'],
+  suggestions: [
+    { text: 'Dame el clima actual en Nueva York', skill: 'weather' },
+    { text: '¿Que pendientes tengo?' },
+    { text: '¿Cuando juega el Real Madrid?' },
+  ],
 }
 
 export const DIARY: ChatSection = {
@@ -38,5 +49,5 @@ export const DIARY: ChatSection = {
   transport: transportFor('/diary'),
   greeting: '¿Cómo te fue hoy?',
   intro: 'Platícame de tu día. Cuando terminemos, te propongo un resumen para tu diario.',
-  suggestions: ['Hoy fue un buen día', 'Hoy fue un día pesado', 'Quiero platicarte algo'],
+  suggestions: [{ text: 'Hoy fue un buen día' }, { text: 'Hoy fue un día pesado' }, { text: 'Quiero platicarte algo' }],
 }
