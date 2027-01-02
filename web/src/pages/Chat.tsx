@@ -31,7 +31,6 @@ const isDrawer = () => window.matchMedia('(max-width: 640px)').matches
 // its own key, so moving between sections starts from scratch.
 function Chat({ section }: { section: ChatSection }) {
   const { path, api, daily, transport } = section
-  const suggestions = useSuggestions(section.suggestions)
   const navigate = useNavigate()
   const { user: authUser } = useAuth()
   const email = authUser?.email ?? ''
@@ -71,6 +70,8 @@ function Chat({ section }: { section: ChatSection }) {
     : daily
       ? (failed ?? 'loading')
       : 'idle'
+  const empty = loadState === 'idle' && turns.length === 0
+  const suggestions = useSuggestions(section.suggestions, empty)
   // What the delete dialog asks about: one conversation, or all of them.
   const [pendingDelete, setPendingDelete] = useState<ConversationSummary | 'all' | null>(null)
   const [deleteStatus, setDeleteStatus] = useState<'idle' | 'deleting' | 'error'>('idle')
@@ -263,7 +264,7 @@ function Chat({ section }: { section: ChatSection }) {
               </Button>
             )}
           </div>
-        ) : turns.length === 0 ? (
+        ) : empty ? (
           <div className="chat-empty">
             <div className="chat-empty-mascot">
               <img src={connection === 'connecting' ? elber : elberHappy} alt="Elber" />
