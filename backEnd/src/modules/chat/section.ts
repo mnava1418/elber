@@ -51,6 +51,10 @@ export interface ChatSection {
     skills: Skill[]
     // Whether it can search the web and read pages.
     webTools: boolean
+    // Whether it looks its tools up when it needs them. Only worth it with many:
+    // with a few it saves nothing, and in the diary it made Elber think out
+    // loud about its tools.
+    toolSearch: boolean
     // Who may use it; everyone signed in when left out.
     canUse?: (uid: string) => boolean
     // One conversation per day (the diary), named after it.
@@ -65,7 +69,7 @@ interface SectionDeps {
 }
 
 const createSection = ({io, section, skillSettings}: SectionDeps): Section => {
-    const {namespace, collection, systemPrompt, skills, webTools, canUse, daily} = section
+    const {namespace, collection, systemPrompt, skills, webTools, toolSearch, canUse, daily} = section
     const workDir = path.join(tmpdir(), 'elber-agent')
     mkdirSync(workDir, {recursive: true})
     // Not in tmp: the OS cleans it up, and Elber would forget conversations.
@@ -74,7 +78,7 @@ const createSection = ({io, section, skillSettings}: SectionDeps): Section => {
 
     const skillsFor = async (uid: string) => skillsOf(uid, skills, await skillSettings.disabled(uid))
     // To switch agent framework, swap this adapter for another Assistant.
-    const assistant = new ClaudeAgentAssistant({apiKey: env.ANTHROPIC_API_KEY, model: MODEL, systemPrompt, webTools, workDir, configDir, skillsFor})
+    const assistant = new ClaudeAgentAssistant({apiKey: env.ANTHROPIC_API_KEY, model: MODEL, systemPrompt, webTools, toolSearch, workDir, configDir, skillsFor})
     const conversations = new FirestoreConversationRepository(firestore, collection)
     const sendMessage = new SendMessageUseCase(assistant, conversations, daily)
     const verifyToken = createFirebaseTokenVerifier(firebaseAuth)

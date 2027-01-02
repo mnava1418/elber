@@ -45,6 +45,7 @@ const createChatModule = ({io, training}: ChatModuleDeps): ChatModule => {
         systemPrompt: ELBER_SYSTEM_PROMPT,
         skills: chatSkills,
         webTools: true,
+        toolSearch: true,
     }})
 
     // The diary only has its own tools and the profile: the chat can't reach
@@ -55,6 +56,7 @@ const createChatModule = ({io, training}: ChatModuleDeps): ChatModule => {
         systemPrompt: DIARY_SYSTEM_PROMPT,
         skills: [createJournalSkill(), memory.profile],
         webTools: false,
+        toolSearch: false,
         canUse: (uid) => uid === env.MEMORY_OWNER_UID,
         daily: (now) => {
             const {date, title} = journalDay(now)

@@ -48,6 +48,15 @@ describe('toEvents', () => {
         ])
     })
 
+    it('does not show the model looking a tool up', () => {
+        const message = sdkMessage({
+            type: 'assistant',
+            message: {content: [{type: 'tool_use', id: 't1', name: 'ToolSearch', input: {query: 'select:mcp__elber__get_weather'}}]},
+        })
+
+        expect(events(message)).toEqual([])
+    })
+
     it('names the skills\' tools without their MCP prefix, with the place as hint', () => {
         const message = sdkMessage({
             type: 'assistant',

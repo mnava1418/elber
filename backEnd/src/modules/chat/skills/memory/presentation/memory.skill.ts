@@ -8,6 +8,8 @@ const fact = z.string().trim().min(1).max(300)
 // Inbound adapters: what the assistant sees of the memory module.
 export const buildRememberTool = (editProfile: EditProfileUseCase) => defineTool({
     name: 'remember',
+    // Elber saves facts without being asked: it must not have to look it up.
+    alwaysLoaded: true,
     description: 'Saves a lasting fact about the user in their profile, which you get at the start of every conversation. '
         + 'Use it when the user asks you to remember something, or when they tell you something about themselves '
         + 'worth knowing next time: who they are, what they like or dislike, their projects, the people in their life. '
