@@ -45,8 +45,26 @@ export interface SkillTool<Shape extends z.ZodRawShape = z.ZodRawShape> {
     run(input: z.infer<z.ZodObject<Shape>>, context: SkillContext): Promise<unknown>
 }
 
+// How a skill appears on the user's Skills screen (so in Spanish), where they
+// turn it on and off.
+export interface SkillInfo {
+    // Stable: the user's settings and the frontend refer to it.
+    id: string
+    name: string
+    description: string
+}
+
 // What a skill module hands the chat.
 export interface Skill {
+    // Without it the skill has no switch: it is part of Elber (the memory),
+    // always on.
+    info?: SkillInfo
+    // Who it exists for; everyone when left out. The others never see it, not
+    // even as off.
+    availableTo?(uid: string): boolean
+    // How the model should use it (the skill's instructions.md), added to the
+    // system prompt only while it is on. Fixed, so it is cached.
+    instructions?: string
     tools: SkillTool[]
     // What Elber should know about the user before answering (their
     // profile...), added to the system prompt. null when there is nothing.

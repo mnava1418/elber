@@ -1,3 +1,4 @@
+import type { SkillInfo } from '../domain/skill.js'
 import { localIsoDate } from '../../../shared/dates/local-date.js'
 import { readPrompt } from '../../../shared/prompts/read-prompt.js'
 
@@ -9,6 +10,13 @@ export const ELBER_SYSTEM_PROMPT = readPrompt(new URL('./prompts/elber.md', impo
 // user (their profile...): only the end changes between users or answers, so
 // the start stays cached.
 export const systemPromptWith = (prompt: string, contexts: string[]): string => [prompt, ...contexts].join('\n\n')
+
+// The skills this user turned off (prompts/skills-off.md), so Elber says so
+// instead of looking for another way. null when there are none.
+const SKILLS_OFF = readPrompt(new URL('./prompts/skills-off.md', import.meta.url))
+export const skillsOffContext = (off: SkillInfo[]): string | null => off.length === 0
+    ? null
+    : `${SKILLS_OFF}\n\n${off.map(({name, description}) => `- ${name}: ${description}`).join('\n')}`
 
 // The model doesn't know what day it is, and needs it to turn "this
 // Saturday" into a date. In the server's timezone: Elber runs on the user's

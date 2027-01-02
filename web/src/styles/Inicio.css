@@ -29,7 +29,9 @@
   padding: 20px 24px;
 }
 
-.inicio-logout { display: inline-flex; align-items: center; gap: 8px; }
+.inicio-actions { display: flex; align-items: center; gap: 8px; }
+
+.inicio-logout { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 
 .inicio-main {
   width: 100%;
@@ -267,6 +269,9 @@
 }
 
 @media (max-width: 600px) {
+  .inicio-nav { padding: 16px; gap: 12px; }
+  .inicio-actions .btn { padding: 8px 12px; font-size: 14px; }
+  .inicio-logout svg { display: none; }
   .inicio-main { padding-top: 16px; }
   .inicio-main h1 { font-size: 34px; }
   .dash-hero-mascot { width: 64px; }

@@ -9,6 +9,7 @@ import Chat from './pages/Chat'
 import { CHAT, DIARY } from './chat/section'
 import Inicio from './pages/Inicio'
 import Training from './pages/Training'
+import Skills from './pages/Skills'
 import NotFound from './pages/NotFound'
 
 function App() {
@@ -69,6 +70,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <Training />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/skills"
+            element={
+              <ProtectedRoute>
+                <Skills />
               </ProtectedRoute>
             }
           />

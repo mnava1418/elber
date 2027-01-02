@@ -28,7 +28,7 @@ const createApp = ({io}: AppDeps) => {
     const users = createUsersModule({bus})
     createNotificationsModule({bus})
     const training = createTrainingModule()
-    const {chat, diary} = createChatModule({io, training: training.coach})
+    const {chat, diary, skills} = createChatModule({io, training: training.coach})
     const voice = createVoiceModule()
 
     // Behind a proxy (Caddy in compose) every request comes from its private
@@ -65,6 +65,7 @@ const createApp = ({io}: AppDeps) => {
     api.use('/users', users.router)
     api.use('/chat', chat.router)
     api.use('/diary', diary.router)
+    api.use('/skills', skills.router)
     api.use('/training', training.router)
     app.use('/api/v1', api)
 
