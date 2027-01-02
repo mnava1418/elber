@@ -7,6 +7,7 @@ import { WifiOffIcon } from '../components/icons'
 import { useAuth } from '../context/AuthContext'
 import { ApiError } from '../lib/api'
 import { signOutUser } from '../services/auth.service'
+import { useSuggestions } from '../skills/useSuggestions'
 import { brand, chatColors, colors, gradients } from '../theme'
 import { CallBar } from './call/CallBar'
 import { useCall } from './call/useCall'
@@ -70,6 +71,8 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
     : daily
       ? (failed ?? 'loading')
       : 'idle'
+  const empty = loadState === 'idle' && turns.length === 0
+  const suggestions = useSuggestions(section.suggestions, empty)
   // What the delete dialog asks about: one conversation, or all of them.
   const [pendingDelete, setPendingDelete] = useState<ConversationSummary | 'all' | null>(null)
   const [deleteStatus, setDeleteStatus] = useState<'idle' | 'deleting' | 'error'>('idle')
@@ -227,7 +230,7 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
                 setLoadAttempt((n) => n + 1)
               }}
             />
-          ) : turns.length === 0 ? (
+          ) : empty ? (
             <ScrollView contentContainerStyle={styles.empty} keyboardShouldPersistTaps="handled">
               <Mascot source={connection === 'connecting' ? MASCOTS.idle : MASCOTS.happy} />
               {connection === 'connecting' ? (
@@ -253,7 +256,7 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
                     </Text>
                   </View>
                   <View style={styles.suggestions}>
-                    {section.suggestions.map((s) => (
+                    {suggestions.map((s) => (
                       <Pressable
                         key={s}
                         accessibilityRole="button"

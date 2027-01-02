@@ -1,3 +1,4 @@
+import { router } from 'expo-router'
 import { useState } from 'react'
 import { Alert, Image, RefreshControl, StyleSheet, View } from 'react-native'
 import { Button, GradientText, Logo, Screen, Text } from '../../components'
@@ -55,7 +56,10 @@ export default function Inicio() {
     >
       <View style={styles.nav}>
         <Logo size="sm" />
-        <Button title="Cerrar sesión" variant="ghost" loading={leaving} onPress={signOut} />
+        <View style={styles.actions}>
+          <Button title="Skills" variant="ghost" onPress={() => router.push('/skills')} style={styles.action} />
+          <Button title="Cerrar sesión" variant="ghost" loading={leaving} onPress={signOut} style={styles.action} />
+        </View>
       </View>
 
       <View style={styles.hero}>
@@ -84,7 +88,10 @@ export default function Inicio() {
 
 const styles = StyleSheet.create({
   content: { gap: 20, paddingBottom: 32 },
-  nav: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8 },
+  nav: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: 8 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  // Narrower than a Button's own, so both fit next to the logo.
+  action: { paddingHorizontal: 14 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 4, marginBottom: 8 },
   mascot: { width: 64, height: 64 },
   heroText: { flex: 1, gap: 2 },
