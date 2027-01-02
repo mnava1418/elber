@@ -1,7 +1,7 @@
 import { router } from 'expo-router'
 import { StyleSheet, View } from 'react-native'
 import { Button, LoadError, Text } from '../components'
-import { DiaryIcon } from '../components/icons'
+import { DiaryIcon } from '../chat/skills/journal/icons'
 import { DIARY } from '../chat/section'
 import { colors } from '../theme'
 import { DashCard, DashLabel, DashLoading, DashText, DashTitle, type RetryProps } from './DashCard'

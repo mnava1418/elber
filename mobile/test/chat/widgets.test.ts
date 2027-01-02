@@ -1,4 +1,4 @@
-import { capitalize, dayLabel, deg, hourOf, longDate } from '../../src/chat/widgets/weather'
+import { capitalize, dayLabel, deg, hourOf, longDate } from '../../src/chat/skills/weather/weather'
 import { restLabel, shortDate } from '../../src/training/plan'
 
 describe('weather formats', () => {

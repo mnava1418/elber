@@ -6,16 +6,11 @@ export const WARN_CHARS = 3600
 
 export type ConnectionState = 'connecting' | 'open' | 'reconnecting' | 'rejected' | 'forbidden'
 
-export type ToolKind = 'search' | 'read' | 'weather' | 'remember' | 'forget' | 'add_todo' | 'complete_todo' | 'list_todos'
-  | 'save_note' | 'search_notes' | 'read_note' | 'update_note' | 'link_notes' | 'report_bug'
-  | 'save_entry' | 'read_month' | 'list_months'
-  | 'get_coaching_guide' | 'get_training_profile' | 'update_training_profile' | 'get_plans' | 'create_plan'
-  | 'update_plan' | 'get_training_progress'
-
 export interface ToolStep {
   id: string
-  kind: ToolKind
-  /** What goes after the colon: "clima en CDMX", "ejemplo.com", "Vive en CDMX". Empty: just the label */
+  /** Its name in the backend: toolUi() says how it looks. */
+  tool: string
+  /** As the backend sends it: "clima en CDMX", a URL, "Vive en CDMX". Empty: none */
   detail: string
   status: 'running' | 'done'
 }
@@ -53,7 +48,7 @@ export type Turn = UserTurn | ElberTurn
 /** Events the server sends during one of Elber's turns */
 export type ServerEvent =
   | { type: 'conversation'; turnId: string; id: string; title: string }
-  | { type: 'tool_start'; turnId: string; step: { id: string; kind: ToolKind; detail: string } }
+  | { type: 'tool_start'; turnId: string; step: { id: string; tool: string; detail: string } }
   | { type: 'tool_end'; turnId: string; stepId: string }
   | { type: 'delta'; turnId: string; text: string }
   | { type: 'sources'; turnId: string; sources: Source[] }

@@ -69,9 +69,9 @@ A skill is a folder in `src/modules/chat/skills/` (weather, memory, bugs, journa
 
 The model sees the tools as `mcp__elber__<name>`; the UI sees the bare name. A tool's `SkillContext` gives it `uid`, `signal`, `locate()` (asks the device for its location over the socket) and `show(widget)`.
 
-Widgets: `show({type, data})` is stored with the message and sent as `chat:widget`. Each `type` needs its own component in `web/src/chat/widgets/` and in `mobile/src/chat/widgets/` (dispatcher: `Widgets.tsx` in both). Use `modules/chat/skills/weather` as the reference implementation, and tell the model how to use new tools in the skill's `instructions.md`.
+Widgets: `show({type, data})` is stored with the message and sent as `chat:widget`. Each `type` needs its own card in the skill's folder in the web and the mobile app (see below). Use `modules/chat/skills/weather` as the reference implementation, and tell the model how to use new tools in the skill's `instructions.md`.
 
-In the web, each new tool also needs: its `ToolKind` (`src/chat/types.ts`), its entry in `TOOL_KIND` (`src/chat/tools.ts`), and its `LABEL`, `ICON` and `stepsSummary` line in `src/chat/ElberMessage.tsx`. Otherwise its step shows as a web search.
+In the web and the mobile app a skill also has its folder, `src/chat/skills/<skill>/`, with the same name as in the backend: its `index.ts(x)` exports a `SkillUi` (`src/chat/skill.ts`) with each tool's icon, label and summary text, by the tool's backend name, and its cards by widget type; its icons, cards and their CSS live next to it. A new skill is that folder plus its line in `src/chat/skills/index.ts`, in both apps. `tools.ts` and `Widgets.tsx` read that list, and nothing else in the chat names a skill. A tool without an entry shows as a web search.
 
 ### Training (the coach)
 
@@ -93,7 +93,7 @@ Vitest, in `backEnd/test/`, mirroring `src/`. External dependencies (Firebase, G
 - `src/training/` is the training page (`/entrenamiento`, `src/pages/Training.tsx`, on the dashboard's `.inicio` shell): the day card plus a 4-week calendar to mark past days, the streak, the plan ready to start (start, edit, discard), the active plan (edit, restart and close), progress charts, measurements with the monthly reminder, the profile and the history. `useTraining` loads everything in one request (`GET /training/page`, so reloads stay within the API's per-IP rate limit) and reloads it after each change, since the backend computes the streak and the rest; "today" comes from the device. Charts are hand-rolled SVG (`LineChart.tsx`), one series each. `training/plan.ts` holds the plan types shared with the chat's `training_plan` widget.
 - `src/skills/` and `src/pages/Skills.tsx` are the Skills page (`/skills`, from the dashboard's nav): each skill with its switch, as the backend lists them. A chat suggestion (`src/chat/section.ts`) that needs a skill names it, and is hidden while it is off.
 - `src/components/` is the design system (Button, Card, TextField...). Use these components and the CSS custom properties from `src/styles/tokens.css`, never hardcoded colors (see `web/.design-sync/conventions.md`).
-- Chat widgets (`src/chat/widgets/`) are styled with the chat's own tokens (`--chat-*`, `--display`, defined on `.chat` in `src/styles/Chat.css`), not with `Card`.
+- The skills' cards (`src/chat/skills/<skill>/`) are styled with the chat's own tokens (`--chat-*`, `--display`, defined on `.chat` in `src/styles/Chat.css`), not with `Card`.
 - UI text is in Spanish.
 
 ## Mobile architecture

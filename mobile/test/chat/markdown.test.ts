@@ -1,5 +1,5 @@
 import { citeNumber, decodeEntities, linkCitations, parseMarkdown } from '../../src/chat/markdown-parse'
-import { stepsSummary } from '../../src/chat/steps'
+import { stepsSummary } from '../../src/chat/tools'
 import type { ToolStep } from '../../src/chat/types'
 
 describe('linkCitations', () => {
@@ -38,11 +38,11 @@ describe('decodeEntities', () => {
 })
 
 describe('stepsSummary', () => {
-  const step = (kind: ToolStep['kind']): ToolStep => ({ id: kind, kind, detail: '', status: 'done' })
+  const step = (tool: string): ToolStep => ({ id: tool, tool, detail: '', status: 'done' })
 
   it('says what Elber did in one line', () => {
-    expect(stepsSummary([step('search'), step('read')])).toBe('2 pasos · Buscó en la web y leyó 1 página')
-    expect(stepsSummary([step('weather')])).toBe('1 paso · Consultó el clima')
+    expect(stepsSummary([step('WebSearch'), step('WebFetch')])).toBe('2 pasos · Buscó en la web y leyó 1 página')
+    expect(stepsSummary([step('get_weather')])).toBe('1 paso · Consultó el clima')
     expect(stepsSummary([step('get_plans'), step('get_training_profile'), step('create_plan')])).toBe(
       '3 pasos · Revisó tu entrenamiento y guardó tu plan',
     )

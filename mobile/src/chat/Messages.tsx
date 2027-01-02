@@ -1,30 +1,15 @@
 import * as Clipboard from 'expo-clipboard'
-import { memo, useEffect, useState, type ComponentType } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { AccessibilityInfo, Animated, Easing, Image, Linking, Pressable, StyleSheet, View } from 'react-native'
 import { Text, TIGHT_TEXT_SCALE } from '../components'
-import {
-  AlertIcon,
-  BookmarkIcon,
-  BugIcon,
-  CheckIcon,
-  ChevronIcon,
-  CloudIcon,
-  CopyIcon,
-  DumbbellIcon,
-  GlobeIcon,
-  JournalIcon,
-  NoteIcon,
-  PageIcon,
-  RefreshIcon,
-  TodoIcon,
-} from '../components/icons'
+import { AlertIcon, CheckIcon, ChevronIcon, CopyIcon, RefreshIcon } from '../components/icons'
 import { brand, chatColors, colors, shadows } from '../theme'
+import { hostOf } from './host'
 import { Markdown } from './Markdown'
-import { LABEL, stepsSummary } from './steps'
 import ThinkingDots from './ThinkingDots'
-import { hostOf } from './tools'
-import type { ElberStatus, ElberTurn, Source, ToolKind, ToolStep, UserTurn } from './types'
-import { Widgets } from './widgets/Widgets'
+import { stepsSummary, toolUi } from './tools'
+import type { ElberStatus, ElberTurn, Source, ToolStep, UserTurn } from './types'
+import { Widgets } from './Widgets'
 
 // The chat's two kinds of message (web/src/chat/ElberMessage.tsx). A long
 // press on a message copies its text, since a native Text can't be selected
@@ -36,33 +21,6 @@ const MASCOT: Record<ElberStatus, number> = {
   done: require('../../assets/images/elber_happy.webp'),
   stopped: require('../../assets/images/elber.webp'),
   error: require('../../assets/images/elber_surprise.webp'),
-}
-
-const ICON: Record<ToolKind, ComponentType<{ size?: number; color?: string }>> = {
-  search: GlobeIcon,
-  read: PageIcon,
-  weather: CloudIcon,
-  remember: BookmarkIcon,
-  forget: BookmarkIcon,
-  add_todo: TodoIcon,
-  complete_todo: TodoIcon,
-  list_todos: TodoIcon,
-  save_note: NoteIcon,
-  search_notes: NoteIcon,
-  read_note: NoteIcon,
-  update_note: NoteIcon,
-  link_notes: NoteIcon,
-  report_bug: BugIcon,
-  save_entry: JournalIcon,
-  read_month: JournalIcon,
-  list_months: JournalIcon,
-  get_coaching_guide: DumbbellIcon,
-  get_training_profile: DumbbellIcon,
-  update_training_profile: DumbbellIcon,
-  get_plans: DumbbellIcon,
-  create_plan: DumbbellIcon,
-  update_plan: DumbbellIcon,
-  get_training_progress: DumbbellIcon,
 }
 
 const open = (url: string) => void Linking.openURL(url).catch(() => {})
@@ -128,7 +86,8 @@ function ToolSteps({ steps }: { steps: ToolStep[] }) {
   return (
     <View style={styles.steps} accessibilityLabel="Pasos de Elber">
       {steps.map((s) => {
-        const Icon = ICON[s.kind]
+        const { icon: Icon, label, detail = (text) => text } = toolUi(s.tool)
+        const about = detail(s.detail)
         const running = s.status === 'running'
         return (
           <View key={s.id} style={styles.step}>
@@ -136,12 +95,12 @@ function ToolSteps({ steps }: { steps: ToolStep[] }) {
               <Icon color={brand.cyan} />
             </View>
             <Text size={13.5} color={running ? brand.mint : colors.text} style={styles.flex}>
-              {LABEL[s.kind]}
-              {s.detail ? (
+              {label}
+              {about ? (
                 <>
                   {': '}
                   <Text size={13.5} color={brand.mint}>
-                    {s.detail}
+                    {about}
                   </Text>
                 </>
               ) : null}

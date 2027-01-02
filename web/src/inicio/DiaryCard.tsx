@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Button, Card } from '../components'
-import { DiaryIcon } from '../chat/icons'
+import { DiaryIcon } from '../chat/skills/journal/icons'
 import { DIARY } from '../chat/section'
 import { weekdayInitial, weekdayName } from './format'
 import type { CardState, DiaryCardData } from './useInicio'

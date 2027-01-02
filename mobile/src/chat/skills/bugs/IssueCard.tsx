@@ -1,10 +1,10 @@
 import { Linking, Pressable, StyleSheet, View } from 'react-native'
-import { Text } from '../../components'
-import { BugIcon } from '../../components/icons'
-import { brand, chatColors } from '../../theme'
+import { Text } from '../../../components'
+import { BugIcon } from './icons'
+import { brand, chatColors } from '../../../theme'
 import type { CreatedIssue } from './issue'
 
-// The web's issue card (web/src/chat/widgets/IssueCard.tsx).
+// The web's issue card (web/src/chat/skills/bugs/IssueCard.tsx).
 export function IssueCard({ issue }: { issue: CreatedIssue }) {
   return (
     <View style={styles.card} accessibilityLabel={`Issue #${issue.number}`}>

@@ -1,7 +1,7 @@
 import type { ReactNode, SVGProps } from 'react'
 
 // OpenWeather's icon codes ("10d": rain, day) as line icons, in the style of
-// ../icons.tsx. https://openweathermap.org/weather-conditions
+// ../../icons.tsx. https://openweathermap.org/weather-conditions
 type Kind = 'clear' | 'partly' | 'clouds' | 'rain' | 'storm' | 'snow' | 'mist'
 
 const KIND: Record<string, Kind> = {
