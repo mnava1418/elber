@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Card, Logo } from '../components'
+import SkillBadge from '../skills/SkillBadge'
 import { useSkills } from '../skills/useSkills'
 import '../styles/Inicio.css'
 import '../styles/Skills.css'
@@ -29,10 +30,9 @@ function Skills() {
             {skills.map((skill) => (
               <li key={skill.id}>
                 <Card className="sk-card">
-                  <div>
-                    <h2 id={`skill-${skill.id}`}>{skill.name}</h2>
-                    <p id={`skill-${skill.id}-text`}>{skill.description}</p>
-                  </div>
+                  <SkillBadge id={skill.id} enabled={skill.enabled} />
+                  <h2 id={`skill-${skill.id}`}>{skill.name}</h2>
+                  <p id={`skill-${skill.id}-text`}>{skill.description}</p>
                   <button
                     type="button"
                     role="switch"

@@ -15,14 +15,30 @@
 }
 
 .sk-card {
-  display: flex;
+  display: grid;
+  grid-template: 'badge name switch' auto 'badge text switch' auto / auto 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  column-gap: 18px;
   padding: 20px 24px;
 }
 
+.sk-badge {
+  grid-area: badge;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: color-mix(in srgb, currentColor 15%, transparent);
+  transition: color 0.15s;
+}
+.sk-badge--cyan { color: var(--elber-cyan); }
+.sk-badge--orange { color: var(--elber-orange); }
+.sk-badge--mint { color: var(--elber-mint); }
+.sk-badge--off { color: var(--text-muted); opacity: 0.6; }
+
 .sk-card h2 {
+  grid-area: name;
   margin: 0;
   font-family: var(--display);
   font-size: 19px;
@@ -30,11 +46,11 @@
   color: var(--text-h);
 }
 
-.sk-card p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; }
+.sk-card p { grid-area: text; margin: 4px 0 0; font-size: 15px; line-height: 1.5; }
 
 .sk-switch {
+  grid-area: switch;
   position: relative;
-  flex: none;
   width: 52px;
   height: 30px;
   padding: 0;
@@ -62,6 +78,12 @@
 .sk-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .sk-switch:disabled { opacity: 0.5; cursor: default; }
 
+/* On a phone the text takes the whole width, under the icon and the switch. */
+@media (max-width: 560px) {
+  .sk-card { grid-template: 'badge name switch' auto 'text text text' auto / auto 1fr auto; column-gap: 14px; padding: 18px; }
+  .sk-card p { margin-top: 12px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .sk-switch, .sk-switch::after { transition: none; }
+  .sk-badge, .sk-switch, .sk-switch::after { transition: none; }
 }

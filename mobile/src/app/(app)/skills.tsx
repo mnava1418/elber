@@ -1,6 +1,7 @@
 import { StyleSheet, Switch, View } from 'react-native'
 import { Card, LoadError, Screen, Text } from '../../components'
 import SectionHeader from '../../components/SectionHeader'
+import SkillBadge from '../../skills/SkillBadge'
 import { useSkills } from '../../skills/useSkills'
 import { colors } from '../../theme'
 
@@ -21,24 +22,25 @@ export default function Skills() {
         const busy = saving.includes(skill.id)
         return (
           <Card key={skill.id} style={styles.card}>
-            <View style={styles.text}>
-              <Text font="display" size={18} color={colors.textHeading}>
+            <View style={styles.top}>
+              <SkillBadge id={skill.id} enabled={skill.enabled} />
+              <Text font="display" size={19} color={colors.textHeading} style={styles.name}>
                 {skill.name}
               </Text>
-              <Text size={15}>{skill.description}</Text>
+              <Switch
+                accessibilityLabel={skill.name}
+                accessibilityHint={skill.description}
+                // While saving it stays where the user left it, and goes back if it fails.
+                value={busy ? !skill.enabled : skill.enabled}
+                disabled={busy}
+                onValueChange={() => void toggle(skill)}
+                trackColor={{ true: colors.accent, false: colors.border }}
+                ios_backgroundColor={colors.well}
+                thumbColor={colors.textHeading}
+                style={styles.toggle}
+              />
             </View>
-            <Switch
-              accessibilityLabel={skill.name}
-              accessibilityHint={skill.description}
-              // While saving it stays where the user left it, and goes back if it fails.
-              value={busy ? !skill.enabled : skill.enabled}
-              disabled={busy}
-              onValueChange={() => void toggle(skill)}
-              trackColor={{ true: colors.accent, false: colors.border }}
-              ios_backgroundColor={colors.well}
-              thumbColor={colors.textHeading}
-              style={styles.toggle}
-            />
+            <Text size={15}>{skill.description}</Text>
           </Card>
         )
       })}
@@ -48,8 +50,9 @@ export default function Skills() {
 
 const styles = StyleSheet.create({
   content: { gap: 16, paddingBottom: 32 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  text: { flex: 1, gap: 4 },
+  card: { gap: 12 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  name: { flex: 1 },
   // iOS's own switch aligns itself to the top.
   toggle: { alignSelf: 'center' },
 })

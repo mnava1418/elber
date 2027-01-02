@@ -4,6 +4,7 @@ import type { CreatedIssue } from './issue'
 import { IssueCard } from './IssueCard'
 
 export const bugs: SkillUi = {
+  badge: { id: 'bugs', icon: BugIcon, color: 'orange' },
   tools: {
     report_bug: { icon: BugIcon, label: 'Reportando el bug', done: (n) => (n === 1 ? 'reportó 1 bug' : `reportó ${n} bugs`) },
   },

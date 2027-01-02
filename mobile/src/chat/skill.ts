@@ -14,7 +14,18 @@ export interface ToolUi {
   detail?(detail: string): string
 }
 
+/** How a skill looks on the Skills page. */
+export interface SkillBadgeUi {
+  /** The skill's id in the backend. */
+  id: string
+  icon: ComponentType<{ size?: number; color?: string }>
+  /** One of the brand's colors. */
+  color: 'cyan' | 'orange' | 'mint'
+}
+
 export interface SkillUi {
+  /** Only for the ones with a switch. */
+  badge?: SkillBadgeUi
   /** By the tool's name in the backend, in the order the summary tells them. */
   tools: Record<string, ToolUi>
   /** Its cards, by widget type. `data` is whatever the backend's skill shows. */

@@ -9,6 +9,7 @@ const read = () => 'revisó tu entrenamiento'
 const getPlans: ToolUi = { icon: DumbbellIcon, label: 'Revisando tus planes', done: read }
 
 export const training: SkillUi = {
+  badge: { id: 'training', icon: DumbbellIcon, color: 'mint' },
   tools: {
     get_coaching_guide: { icon: DumbbellIcon, label: 'Repasando cómo entrenarte', done: read },
     get_training_profile: { icon: DumbbellIcon, label: 'Revisando tu perfil de entrenamiento', done: read },
