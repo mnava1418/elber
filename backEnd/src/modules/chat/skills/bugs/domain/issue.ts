@@ -1,5 +1,5 @@
 // Where in Elber the bug shows up. Each known area becomes a label.
-export type Area = 'backend' | 'web' | 'unknown'
+export type Area = 'backend' | 'web' | 'mobile' | 'unknown'
 
 // What Elber learned about the bug by asking the user.
 export interface BugReport {

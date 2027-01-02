@@ -1,4 +1,5 @@
 import env from '../../../../config/env.js'
+import { readPrompt } from '../../../../shared/prompts/read-prompt.js'
 import type { Skill } from '../../domain/skill.js'
 import EditProfileUseCase from './application/edit-profile.use-case.js'
 import GetProfileUseCase from './application/get-profile.use-case.js'
@@ -38,6 +39,8 @@ const createMemorySkills = (): MemorySkills => {
 
     return {
         skill: {
+            // Only here: the diary has no notes or to-dos to explain.
+            instructions: readPrompt(new URL('./instructions.md', import.meta.url)),
             tools: [
                 remember,
                 forget,

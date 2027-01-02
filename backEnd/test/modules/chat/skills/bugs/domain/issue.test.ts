@@ -31,6 +31,10 @@ describe('toIssue', () => {
         expect(body).not.toContain('## Notes')
     })
 
+    it.each(['backend', 'web', 'mobile'] as const)('labels a bug of %s with its area', (area) => {
+        expect(toIssue({...REPORT, area}).labels).toEqual(['bug', area])
+    })
+
     it('labels only as a bug when the area is unknown', () => {
         expect(toIssue({...REPORT, area: 'unknown'}).labels).toEqual(['bug'])
     })
