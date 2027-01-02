@@ -107,6 +107,22 @@ describe('training routes', () => {
             expect(closed).toMatchObject({status: 200, body: {status: 'closed', closedOn: TODAY}})
         })
 
+        it('starts a plan over, keeping its sessions and the streak', async () => {
+            const plan = await createPlan()
+            await call('PUT', '/sessions/2026-11-17', {routineId: 'r1', today: TODAY})
+            const before = (await call('GET', `/summary?today=${TODAY}`)).body
+            expect(before.nextRoutine.id).toBe('r2')
+
+            const restarted = await call('POST', `/plans/${plan.id}/restart`, {restartedOn: TODAY})
+
+            expect(restarted).toEqual({status: 200, body: {...plan, restartedOn: TODAY}})
+            const after = (await call('GET', `/summary?today=${TODAY}`)).body
+            expect(after.nextRoutine.id).toBe('r1')
+            expect(after.streak).toEqual(before.streak)
+            expect((await call('GET', '/sessions')).body.sessions).toHaveLength(1)
+            expect((await call('POST', `/plans/${plan.id}/restart`, {})).body.error.code).toBe('INVALID_BODY')
+        })
+
         it('answers 409 for a second active plan and for editing a closed one', async () => {
             const plan = await createPlan()
             expect((await call('POST', '/plans', {...planDraft(), startedOn: TODAY})).body.error.code).toBe('PLAN_ALREADY_ACTIVE')

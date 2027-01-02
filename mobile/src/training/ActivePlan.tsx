@@ -6,7 +6,7 @@ import { brand, colors } from '../theme'
 import type { PlanDraft } from './api'
 import { PlanEditor } from './PlanEditor'
 import { Actions, Kicker, Muted, Title, TrCard } from './pieces'
-import { daysBetween, plannedEndOf, shortDate, type TrainingPlan } from './plan'
+import { countsFrom, daysBetween, plannedEndOf, shortDate, type TrainingPlan } from './plan'
 import { RoutineList } from './RoutineList'
 
 interface Props {
@@ -16,13 +16,14 @@ interface Props {
   today: string
   nextRoutineId: string | null
   busy: boolean
+  onRestart: (planId: string) => Promise<boolean>
   onClose: (planId: string) => void
   onSave: (planId: string, draft: PlanDraft) => Promise<boolean>
 }
 
-// The active plan, and the only place where it is closed: Elber can't
+// The active plan, and the only place where it is restarted or closed: Elber can't
 // (web/src/training/ActivePlan.tsx).
-export function ActivePlan({ plan, hasReadyPlan, today, nextRoutineId, busy, onClose, onSave }: Props) {
+export function ActivePlan({ plan, hasReadyPlan, today, nextRoutineId, busy, onRestart, onClose, onSave }: Props) {
   const [editing, setEditing] = useState(false)
 
   if (!plan && hasReadyPlan) return null
@@ -39,6 +40,16 @@ export function ActivePlan({ plan, hasReadyPlan, today, nextRoutineId, busy, onC
     )
   }
 
+  const confirmRestart = (p: TrainingPlan) =>
+    Alert.alert(
+      '¿Reiniciar el plan?',
+      'Volverá hoy a la semana 1 y a su primera rutina. Tus pesos, los días que ya entrenaste y tu racha se quedan igual.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Sí, reiniciar plan', onPress: () => void onRestart(p.id) },
+      ],
+    )
+
   const confirmClose = (p: TrainingPlan) =>
     Alert.alert('¿Cerrar el plan?', 'Se cerrará hoy y pasará a tu historial. Después puedes iniciar otro plan que te arme Elber.', [
       { text: 'Cancelar', style: 'cancel' },
@@ -46,18 +57,18 @@ export function ActivePlan({ plan, hasReadyPlan, today, nextRoutineId, busy, onC
     ])
 
   // The week it is in; past its duration it keeps counting until it is closed.
-  const week = Math.floor(daysBetween(plan.startedOn, today) / 7) + 1
+  const week = Math.floor(daysBetween(countsFrom(plan), today) / 7) + 1
   return (
     <TrCard>
       <Kicker>Plan activo</Kicker>
       <Title>{plan.name}</Title>
       <Muted>
         Semana {Math.max(week, 1)} de {plan.durationWeeks} · {plan.daysPerWeek} {plan.daysPerWeek === 1 ? 'día' : 'días'} por semana ·{' '}
-        {shortDate(plan.startedOn)} – {shortDate(plannedEndOf(plan))}
+        {shortDate(countsFrom(plan))} – {shortDate(plannedEndOf(plan))}
       </Muted>
       {week > plan.durationWeeks && (
         <Text size={14} color={brand.orange}>
-          Ya pasaron las {plan.durationWeeks} semanas del plan. Ciérralo cuando quieras empezar otro.
+          Ya pasaron las {plan.durationWeeks} semanas del plan. Reinícialo para hacerlo de nuevo o ciérralo cuando quieras empezar otro.
         </Text>
       )}
       {plan.goal ? <Text size={15}>{plan.goal}</Text> : null}
@@ -69,6 +80,7 @@ export function ActivePlan({ plan, hasReadyPlan, today, nextRoutineId, busy, onC
       ) : null}
       <Actions>
         <Button title="Editar plan" variant="ghost" disabled={busy} onPress={() => setEditing(true)} />
+        <Button title="Reiniciar plan" variant="ghost" disabled={busy} onPress={() => confirmRestart(plan)} />
         <Button title="Cerrar plan" variant="ghost" disabled={busy} onPress={() => confirmClose(plan)} />
       </Actions>
       {editing && <PlanEditor title="Editar plan" plan={plan} busy={busy} onSave={(draft) => onSave(plan.id, draft)} onClose={() => setEditing(false)} />}

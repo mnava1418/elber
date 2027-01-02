@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import { ApiError, NetworkError } from '../lib/api'
 import {
-  addMeasurement, closePlan, deleteMeasurement, discardReadyPlan, getPage, markSession, startReadyPlan, unmarkSession, updatePlan, updateProfile, updateReadyPlan,
+  addMeasurement, closePlan, deleteMeasurement, discardReadyPlan, getPage, markSession, restartPlan, startReadyPlan, unmarkSession, updatePlan, updateProfile, updateReadyPlan,
   type MeasurementDraft, type PlanDraft, type TrainingPage, type TrainingProfile,
 } from './api'
 import { calendarStartOf, localToday } from './plan'
@@ -103,6 +103,7 @@ export function useTraining() {
     busy,
     mark: (date: string, routineId: string | null) => run((today) => markSession(date, routineId, today)),
     unmark: (date: string) => run(() => unmarkSession(date)),
+    restart: (planId: string) => run((today) => restartPlan(planId, today)),
     close: (planId: string) => run((today) => closePlan(planId, today)),
     savePlan: (planId: string, draft: PlanDraft) => run(() => updatePlan(planId, draft)),
     saveReadyPlan: (draft: PlanDraft) => run(() => updateReadyPlan(draft)),

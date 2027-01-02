@@ -10,7 +10,7 @@ import type TrackSessionsUseCase from '../application/track-sessions.use-case.js
 import { MeasurementNotFoundError, PlanNotFoundError } from '../domain/errors.js'
 import {
     closePlanSchema, createPlanSchema, markSessionSchema, measurementSchema, parse, planDraftSchema,
-    pageQuerySchema, profileChangesSchema, sessionsQuerySchema, startReadyPlanSchema, todayQuerySchema,
+    pageQuerySchema, profileChangesSchema, restartPlanSchema, sessionsQuerySchema, startReadyPlanSchema, todayQuerySchema,
 } from './training.schemas.js'
 
 export interface TrainingUseCases {
@@ -70,6 +70,12 @@ class TrainingController {
         const id = planId(req)
         const {closedOn} = parse(closePlanSchema, req.body)
         res.json(await this.useCases.plans.close(authUser(res).uid, id, closedOn))
+    }
+
+    restartPlan = async (req: Request, res: Response) => {
+        const id = planId(req)
+        const {restartedOn} = parse(restartPlanSchema, req.body)
+        res.json(await this.useCases.plans.restart(authUser(res).uid, id, restartedOn))
     }
 
     // The plan ready to start: edited, discarded or started here.

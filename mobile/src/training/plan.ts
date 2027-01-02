@@ -24,6 +24,9 @@ export interface TrainingPlan {
   notes: string | null
   status: 'active' | 'closed'
   startedOn: string
+  // The last time the user started it over: its weeks count from here. Missing
+  // in the plan cards saved in old messages.
+  restartedOn?: string | null
   durationWeeks: number
   daysPerWeek: number
   routines: PlanRoutine[]
@@ -60,8 +63,12 @@ export function restLabel(seconds: number) {
   return sec ? `${min}:${String(sec).padStart(2, '0')}` : `${min} min`
 }
 
+// The day the plan's weeks count from.
+export const countsFrom = (plan: Pick<TrainingPlan, 'startedOn' | 'restartedOn'>) => plan.restartedOn ?? plan.startedOn
+
 // Last day of the plan as planned (it may be closed before or after).
-export const plannedEndOf = (plan: Pick<TrainingPlan, 'startedOn' | 'durationWeeks'>) => addDays(plan.startedOn, plan.durationWeeks * 7 - 1)
+export const plannedEndOf = (plan: Pick<TrainingPlan, 'startedOn' | 'restartedOn' | 'durationWeeks'>) =>
+  addDays(countsFrom(plan), plan.durationWeeks * 7 - 1)
 
 // Days are "YYYY-MM-DD" and their math is done in UTC, like the backend, so
 // the user's time zone never shifts them.

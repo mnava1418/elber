@@ -109,6 +109,9 @@ export const startReadyPlan = (today: string, closeActive: boolean) =>
 
 export const closePlan = (id: string, closedOn: string) => apiPostAuth<TrainingPlan>(`${plan(id)}/close`, { closedOn })
 
+// Back to its first week and routine from today; weights and sessions stay.
+export const restartPlan = (id: string, restartedOn: string) => apiPostAuth<TrainingPlan>(`${plan(id)}/restart`, { restartedOn })
+
 // One per day: marking it again changes its routine. routineId null: only the day.
 export const markSession = (date: string, routineId: string | null, today: string) =>
   apiPutAuth<TrainingSession>(`${API}/sessions/${date}`, { routineId, today })

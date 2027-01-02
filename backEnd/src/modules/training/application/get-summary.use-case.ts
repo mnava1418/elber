@@ -10,7 +10,7 @@ export interface TrainingSummary {
     // The session marked today, if any.
     todaySession: TrainingSession | null
     streak: Streak
-    activePlan: {id: string, name: string, startedOn: string, plannedEndOn: string} | null
+    activePlan: {id: string, name: string, startedOn: string, restartedOn: string | null, plannedEndOn: string} | null
     // What the rotation suggests doing next. null without an active plan.
     nextRoutine: {id: string, name: string} | null
     lastMeasurement: BodyMeasurement | null
@@ -44,7 +44,7 @@ class GetSummaryUseCase {
             today,
             todaySession: sessions.find((session) => session.date === today) ?? null,
             streak: computeStreak(sessions.map((s) => s.date), today, (week) => weeklyTarget(week, plans, profile?.daysPerWeek ?? null)),
-            activePlan: active === null ? null : {id: active.id, name: active.name, startedOn: active.startedOn, plannedEndOn: plannedEndOf(active)},
+            activePlan: active === null ? null : {id: active.id, name: active.name, startedOn: active.startedOn, restartedOn: active.restartedOn, plannedEndOn: plannedEndOf(active)},
             nextRoutine: next === null ? null : {id: next.id, name: next.name},
             lastMeasurement,
             measurementDue: measurementDue(lastMeasurement?.date ?? null, today),

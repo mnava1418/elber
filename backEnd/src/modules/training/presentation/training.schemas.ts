@@ -39,6 +39,8 @@ export const createPlanSchema = planDraftSchema.extend({
 
 export const closePlanSchema = z.object({closedOn: z.string()})
 
+export const restartPlanSchema = z.object({restartedOn: z.string()})
+
 // Starting the ready plan: the user's today, and whether they agreed to
 // close the active plan to start this one.
 export const startReadyPlanSchema = z.object({today: z.string(), closeActive: z.boolean().default(false)})

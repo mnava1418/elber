@@ -4,7 +4,7 @@ import { exerciseKey, exerciseSeries } from '../../../../src/modules/training/do
 import { exercise } from '../in-memory-training.js'
 
 const plan = (id: string, startedOn: string, exercises: Plan['routines'][number]['exercises'][]): Plan => ({
-    id, name: `Plan ${id}`, goal: null, notes: null, status: 'closed', startedOn, durationWeeks: 4, daysPerWeek: 3, closedOn: null,
+    id, name: `Plan ${id}`, goal: null, notes: null, status: 'closed', startedOn, restartedOn: null, durationWeeks: 4, daysPerWeek: 3, closedOn: null,
     routines: exercises.map((list, i) => ({id: `r${i}`, name: `Día ${i}`, exercises: list})),
 })
 

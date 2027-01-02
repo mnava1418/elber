@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { restLabel, shortDate, type PlanCardData, type PlanExercise } from '../../training/plan'
+import { countsFrom, restLabel, shortDate, type PlanCardData, type PlanExercise } from '../../training/plan'
 import { DumbbellIcon } from '../icons'
 import '../../styles/TrainingPlanCard.css'
 
@@ -32,7 +32,7 @@ export function TrainingPlanCard({ plan }: { plan: PlanCardData }) {
       </header>
       <p className="tp-name">{name}</p>
       <p className="tp-meta">
-        {durationWeeks === 1 ? '1 semana' : `${durationWeeks} semanas`} · {daysPerWeek === 1 ? '1 día' : `${daysPerWeek} días`} por semana{plan.status === 'ready' ? '' : ` · desde el ${shortDate(plan.startedOn)}`}
+        {durationWeeks === 1 ? '1 semana' : `${durationWeeks} semanas`} · {daysPerWeek === 1 ? '1 día' : `${daysPerWeek} días`} por semana{plan.status === 'ready' ? '' : ` · desde el ${shortDate(countsFrom(plan))}`}
       </p>
       {goal && <p className="tp-goal">{goal}</p>}
 

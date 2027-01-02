@@ -54,7 +54,7 @@ describe('GetSummaryUseCase and GetProgressUseCase', () => {
         const result = await summary.execute('uid-1', TODAY)
 
         expect(result.todaySession).toMatchObject({routineId: 'r2', routineName: 'Día B: Empuje'})
-        expect(result.activePlan).toEqual({id: plan.id, name: 'Fuerza base', startedOn: '2026-11-16', plannedEndOn: '2026-12-13'})
+        expect(result.activePlan).toEqual({id: plan.id, name: 'Fuerza base', startedOn: '2026-11-16', restartedOn: null, plannedEndOn: '2026-12-13'})
         expect(result.nextRoutine).toEqual({id: 'r3', name: 'Día C: Jalón'})
         // This week's target is the plan's (3): two done, still going.
         expect(result.streak).toEqual({weeks: 1, currentWeek: {weekStart: '2026-11-16', done: 2, target: 3}, totalDays: 4})

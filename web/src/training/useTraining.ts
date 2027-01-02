@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '../lib/api'
 import {
-  addMeasurement, closePlan, deleteMeasurement, discardReadyPlan, getPage, startReadyPlan, updateReadyPlan, markSession, unmarkSession, updatePlan, updateProfile,
+  addMeasurement, closePlan, deleteMeasurement, discardReadyPlan, getPage, restartPlan, startReadyPlan, updateReadyPlan, markSession, unmarkSession, updatePlan, updateProfile,
   type MeasurementDraft, type PlanDraft, type TrainingPage, type TrainingProfile,
 } from './api'
 import { addDays, localToday, mondayOf } from './plan'
@@ -93,6 +93,7 @@ export function useTraining() {
     busy,
     mark: (date: string, routineId: string | null) => run(() => markSession(date, routineId, today)),
     unmark: (date: string) => run(() => unmarkSession(date)),
+    restart: (planId: string) => run(() => restartPlan(planId, today)),
     close: (planId: string) => run(() => closePlan(planId, today)),
     savePlan: (planId: string, draft: PlanDraft) => run(() => updatePlan(planId, draft)),
     saveReadyPlan: (draft: PlanDraft) => run(() => updateReadyPlan(draft)),
