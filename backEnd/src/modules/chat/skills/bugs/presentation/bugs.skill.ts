@@ -17,9 +17,9 @@ export const buildReportBugTool = (reportBug: ReportBugUseCase) => defineTool({
         steps: z.array(z.string().trim().min(1).max(500)).min(1).max(20).describe('Steps to reproduce it, in order.'),
         expected: text.describe('What should have happened.'),
         actual: text.describe('What happened instead, with any error message as the user saw it.'),
-        area: z.enum(['backend', 'web', 'unknown']).describe(
-            'web for the interface (what the user sees or clicks), backend for Elber\'s answers, tools and data; '
-            + 'unknown if it isn\'t clear.',
+        area: z.enum(['backend', 'web', 'mobile', 'unknown']).describe(
+            'web or mobile for the interface (what the user sees or taps) of the website or the phone app; backend for '
+            + 'Elber\'s answers, tools and data, wherever they see them; unknown if it isn\'t clear.',
         ),
         environment: text.optional().describe('Browser, device, since when it happens...'),
         notes: text.optional().describe('Anything else that helps: how often it happens, workarounds...'),
