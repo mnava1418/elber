@@ -1,9 +1,9 @@
 import { StyleSheet, Switch, View } from 'react-native'
-import { Card, LoadError, Screen, Text } from '../../components'
-import SectionHeader from '../../components/SectionHeader'
-import SkillBadge from '../../skills/SkillBadge'
-import { useSkills } from '../../skills/useSkills'
-import { colors } from '../../theme'
+import { Card, LoadError, Screen, Text } from '../../../../components'
+import SectionHeader from '../../../../components/SectionHeader'
+import SkillBadge from '../../../../skills/SkillBadge'
+import { useSkills } from '../../../../skills/useSkills'
+import { colors } from '../../../../theme'
 
 // What Elber can do for this user, each skill with its switch
 // (web/src/pages/Skills.tsx).
@@ -12,7 +12,7 @@ export default function Skills() {
 
   return (
     <Screen contentStyle={styles.content}>
-      <SectionHeader title="Skills" />
+      <SectionHeader title="Skills" parent="/ajustes" />
       <Text size={16}>Elige qué puede hacer Elber. Apagar un skill no borra tus datos.</Text>
 
       {error && <LoadError message={error} onRetry={retry} retrying={loading} />}

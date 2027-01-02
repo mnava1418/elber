@@ -108,16 +108,6 @@ export const CopyIcon = icon(
 
 // The training and diary icons at the size of a tool step.
 // The conversations drawer.
-export const MenuIcon = icon(22, <Path d="M4 7h16M4 12h16M4 17h10" />)
-
-export const NewChatIcon = icon(
-  20,
-  <>
-    <Path d="M12 20h9" />
-    <Path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-  </>,
-)
-
 export const PlusIcon = icon(16, <Path d="M12 5v14M5 12h14" />, 2)
 
 export const CloseIcon = icon(20, <Path d="M6 6l12 12M18 6 6 18" />, 2)
@@ -137,3 +127,24 @@ export const TrashIcon = icon(
     <Path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
   </>,
 )
+
+// The tab bar.
+export const HomeIcon = icon(
+  24,
+  <>
+    <Path d="m3 10.5 9-7.5 9 7.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+    <Path d="M9.5 21v-7h5v7" />
+  </>,
+)
+
+export const SettingsIcon = icon(
+  24,
+  <>
+    <Path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+    <Circle cx={16} cy={7} r={3} />
+    <Circle cx={8} cy={17} r={3} />
+  </>,
+)
+
+// Elber's skills.
+export const SparkIcon = icon(24, <Path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z" />)

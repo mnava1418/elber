@@ -197,12 +197,12 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
   return (
     <View style={styles.root} {...edgeSwipe}>
       {/* The swipe from the left edge opens the conversations instead of going
-          back (iOS); the back button and Android's back still go to Inicio. */}
+          back (iOS); the back button and Android's back still leave the chat. */}
       <Stack.Screen options={{ gestureEnabled: false }} />
       {/* Under the open drawer, TalkBack must not reach the chat (VoiceOver: accessibilityViewIsModal). */}
       <SafeAreaView style={styles.flex} edges={['top']} importantForAccessibility={drawerOpen ? 'no-hide-descendants' : 'auto'}>
         <KeyboardAvoidingView style={styles.flex} behavior="padding">
-          <ChatHeader connection={connection} onOpenHistory={openDrawer} onNew={daily ? undefined : handleNew} />
+          <ChatHeader connection={connection} />
 
           {connection === 'reconnecting' && (
             <View style={styles.banner} accessibilityLiveRegion="polite">
@@ -349,7 +349,7 @@ export default function ChatScreen({ section }: { section: ChatSection }) {
         <ChatDialog
           title="Esta sección no está disponible"
           text="Tu cuenta no tiene acceso a ella."
-          action={{ title: 'Volver al inicio', onPress: () => router.replace('/inicio') }}
+          action={{ title: 'Volver al inicio', onPress: () => router.dismissTo('/inicio') }}
         />
       )}
       {connection === 'rejected' && (

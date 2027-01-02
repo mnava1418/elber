@@ -82,7 +82,7 @@ export function TrainingPlanCard({ plan }: { plan: PlanCardData }) {
         </Text>
       ) : null}
 
-      <Pressable accessibilityRole="link" onPress={() => router.push('/entrenamiento')} hitSlop={8} style={styles.link}>
+      <Pressable accessibilityRole="link" onPress={() => router.push('/chat/entrenamiento')} hitSlop={8} style={styles.link}>
         <Text size={13.5} font="semibold" color={brand.cyan}>
           {ready ? 'Iniciarlo en Entrenamiento' : 'Ver en Entrenamiento'}
         </Text>

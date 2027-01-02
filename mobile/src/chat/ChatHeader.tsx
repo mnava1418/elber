@@ -1,7 +1,7 @@
 import { router } from 'expo-router'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Logo, Text, TIGHT_TEXT_SCALE } from '../components'
-import { BackIcon, MenuIcon, NewChatIcon } from '../components/icons'
+import { BackIcon } from '../components/icons'
 import { brand, chatColors, colors } from '../theme'
 import type { ConnectionState } from './types'
 
@@ -22,31 +22,21 @@ const DOT: Record<ConnectionState, string> = {
   forbidden: chatColors.error,
 }
 
-type ChatHeaderProps = {
-  connection: ConnectionState
-  onOpenHistory: () => void
-  /** Left out where there is no new conversation (the diary). */
-  onNew?: () => void
-}
-
-// Back to Inicio, the history, the logo, the connection's state and a new
-// conversation. The user menu of the web lives in Inicio here (sign out).
-export default function ChatHeader({ connection, onOpenHistory, onNew }: ChatHeaderProps) {
+// Back to the tab it was opened from, the logo and the connection's state. The
+// conversations and a new one are in the drawer, which opens with a swipe from
+// the left edge (by decision, no buttons for them here). The user menu of the
+// web lives in Ajustes.
+export default function ChatHeader({ connection }: { connection: ConnectionState }) {
   return (
     <View style={styles.header}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Volver al inicio"
-        // Only 6 px from the menu button: no extra touch area on that side, or a tap on the menu would go back.
-        hitSlop={{ top: 10, bottom: 10, left: 10, right: 3 }}
+        accessibilityLabel="Volver"
+        hitSlop={10}
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/inicio'))}
         style={styles.back}
       >
         <BackIcon color={colors.textHeading} />
-      </Pressable>
-      {/* Next to back, on the side the drawer comes from: where the thumb goes. */}
-      <Pressable accessibilityRole="button" accessibilityLabel="Abrir conversaciones" hitSlop={{ top: 6, bottom: 6, left: 3, right: 6 }} onPress={onOpenHistory} style={styles.icon}>
-        <MenuIcon color={colors.textHeading} />
       </Pressable>
       <Logo size="sm" />
       <View style={styles.spacer} />
@@ -56,11 +46,6 @@ export default function ChatHeader({ connection, onOpenHistory, onNew }: ChatHea
           {STATUS[connection]}
         </Text>
       </View>
-      {onNew && (
-        <Pressable accessibilityRole="button" accessibilityLabel="Nueva conversación" hitSlop={6} onPress={onNew} style={[styles.icon, styles.last]}>
-          <NewChatIcon color={colors.textHeading} />
-        </Pressable>
-      )}
     </View>
   )
 }
@@ -78,8 +63,6 @@ const styles = StyleSheet.create({
   },
   back: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', marginLeft: -4 },
   spacer: { flex: 1 },
-  icon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  last: { marginRight: -4 },
   status: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -6,7 +6,7 @@ Elber is a personal, Jarvis-like assistant (a learning project): a chat with Cla
 
 - `backEnd/`: Express 5 + Socket.IO + TypeScript 7, Firebase Admin (Auth + Firestore).
 - `web/`: React 19 + Vite + React Router 7, Firebase client auth, socket.io-client.
-- `mobile/`: the iOS/Android app, Expo (React Native) + Expo Router. It does exactly what the web does (see Mobile architecture).
+- `mobile/`: the iOS/Android app, Expo (React Native) + Expo Router. It does what the web does, with its own navigation (see Mobile architecture).
 
 ## Commands
 
@@ -102,8 +102,9 @@ Vitest, in `backEnd/test/`, mirroring `src/`. External dependencies (Firebase, G
 - It copies the web's types and logic (API client, transport, hooks) instead of sharing a package, like the backend and the web already do with the chat events. When the web changes one of them, port it.
 - `src/config/env.ts` validates the `EXPO_PUBLIC_*` variables (`mobile/.env`, see `.env.example`); the root layout shows what is missing instead of the app. Expo only inlines them when written literally as `process.env.EXPO_PUBLIC_X`, and they end up inside the app: never secrets.
 - On a physical phone `localhost` is the phone: point `EXPO_PUBLIC_API_URL` at the Mac's LAN IP or at production.
-- The open conversation is the chat route's `id` search param (`/chat?id=…`), the mobile version of the web's URL: switching conversations (the history drawer, `ChatScreen.tsx`) only changes the param, so the screen and its socket stay.
-- The Skills screen (`/skills`, from Inicio) and the suggestions that hide while their skill is off are the web's (`src/skills/`, copied from `web/src/skills/`).
+- Navigation is a tab bar (`src/app/(app)/(tabs)/`): Inicio, Chat and Ajustes. Chat is a button more than a tab, by decision: it opens a new conversation full screen, over the bar, like the diary (both are routes next to `(tabs)`, not inside), and back returns to the tab it was opened from. The training screen is inside Inicio's tab; the chat's plan card opens the same one as `/chat/entrenamiento`, over the conversation, since opening the tab's from there would stack a second tab bar. Ajustes has the account (read only, from Firebase Auth), the way to Skills, signing out and the version; new settings go there.
+- The open conversation is the chat route's `id` search param (`/chat?id=…`), the mobile version of the web's URL: switching conversations (the history drawer, `ChatScreen.tsx`, which only opens with a swipe from the left edge, by decision) only changes the param, so the screen and its socket stay.
+- The Skills screen (`/skills`, from Ajustes) and the suggestions that hide while their skill is off are the web's (`src/skills/`, copied from `web/src/skills/`).
 - Links that open the app (`elber://chat/<id>`, `elber://diario/<day>`, like the web's paths) are turned into that param by `src/app/+native-intent.ts` (`src/lib/deep-link.ts`).
 - Text follows the system's text size up to twice (`MAX_TEXT_SCALE` in `components/Text.tsx`), less in places that can't grow (`TIGHT_TEXT_SCALE`). Give boxes with text a `minHeight`, never a fixed `height`, or multiply it by `useTextScale()`.
 - Answers' Markdown is drawn with native views from `marked`'s lexer (`src/chat/Markdown.tsx`, parsing in `markdown-parse.ts`), not react-markdown, which needs the DOM. `marked` is ESM-only, so Jest maps it to its UMD build (`jest.moduleNameMapper` in `package.json`).

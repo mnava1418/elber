@@ -8,7 +8,7 @@ const config: ExpoConfig = {
   name: 'Elber',
   slug: 'elber',
   scheme: 'elber',
-  version: '1.0.0',
+  version: '1.1.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   // The app is always dark, like every page of the web (see src/theme/colors.ts).
