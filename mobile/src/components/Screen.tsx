@@ -1,4 +1,5 @@
-import type { ReactElement, ReactNode } from 'react'
+import { BottomTabBarHeightContext } from 'expo-router/js-tabs'
+import { useContext, type ReactElement, type ReactNode } from 'react'
 import { ScrollView, StyleSheet, View, type RefreshControlProps, type StyleProp, type ViewStyle } from 'react-native'
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context'
 import { colors, gradients } from '../theme'
@@ -14,10 +15,12 @@ type ScreenProps = {
 }
 
 // The dark gradient background every web page has, inside the safe area.
-export default function Screen({ children, scroll = true, edges = ['top', 'bottom'], contentStyle, refreshControl }: ScreenProps) {
+export default function Screen({ children, scroll = true, edges, contentStyle, refreshControl }: ScreenProps) {
+  // Over the tab bar, the bar already keeps clear of the bottom of the phone.
+  const inTabs = useContext(BottomTabBarHeightContext) !== undefined
   return (
     <View style={styles.root}>
-      <SafeAreaView style={styles.safe} edges={edges}>
+      <SafeAreaView style={styles.safe} edges={edges ?? (inTabs ? ['top'] : ['top', 'bottom'])}>
         {scroll ? (
           <ScrollView
             contentContainerStyle={[styles.content, contentStyle]}
