@@ -1,4 +1,5 @@
 import env from '../../../../config/env.js'
+import { readPrompt } from '../../../../shared/prompts/read-prompt.js'
 import type { Skill } from '../../domain/skill.js'
 import ReportBugUseCase from './application/report-bug.use-case.js'
 import GitHubIssueTracker from './infrastructure/github-issue-tracker.js'
@@ -12,6 +13,14 @@ const createBugsSkill = (): Skill => {
     const reportBug = new ReportBugUseCase(new GitHubIssueTracker(env.GITHUB_TOKEN, env.GITHUB_REPO), env.MEMORY_OWNER_UID)
 
     return {
+        info: {
+            id: 'bugs',
+            name: 'Bugs',
+            description: 'Reporta los errores de Elber como issues en GitHub, después de enseñarte el borrador.',
+        },
+        // Issues are opened in the owner's name: for anyone else it doesn't exist.
+        availableTo: (uid) => uid === env.MEMORY_OWNER_UID,
+        instructions: readPrompt(new URL('./instructions.md', import.meta.url)),
         tools: [buildReportBugTool(reportBug)],
     }
 }
